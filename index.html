@@ -448,6 +448,28 @@
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js");
   }
+  <script>
+  // Backup view switch — works even if the main script fails
+  document.addEventListener("click", function(e) {
+    var btn = e.target.closest("#agencyBtn, #clientBtn");
+    if (!btn) return;
+
+    var agency = document.getElementById("agencyView");
+    var client = document.getElementById("clientView");
+    if (!agency || !client) return;
+
+    if (btn.id === "agencyBtn") {
+      agency.classList.remove("hidden");
+      client.classList.add("hidden");
+      document.getElementById("agencyBtn").classList.add("active");
+      document.getElementById("clientBtn").classList.remove("active");
+    } else {
+      client.classList.remove("hidden");
+      agency.classList.add("hidden");
+      document.getElementById("clientBtn").classList.add("active");
+      document.getElementById("agencyBtn").classList.remove("active");
+    }
+  });
 </script>
 </body>
 </html>
