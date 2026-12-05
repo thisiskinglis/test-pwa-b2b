@@ -210,7 +210,7 @@
 <script>
   // Supabase is optional. App works without it.
   let supabase = null;
-  window.__supabaseReady = (async () => { try { const m = await import("https://esm.sh/@supabase/supabase-js@2"); supabase = m.createClient("https://ffjlnzvmzmsafzfbhcwh.supabase.co", "PASTE_YOUR_PUBLISHABLE_ANON_KEY_HERE"); } catch(e){ console.warn("Supabase offline, using local mode", e); } })();
+  window.__supabaseReady = (async () => { try { const m = await import("https://esm.sh/@supabase/supabase-js@2"); supabase = m.createClient("https://ffjlnzvmzmsafzfbhcwh.supabase.co", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmamxuenZtem1zYWZ6ZmJoY3doIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MTQ5MTksImV4cCI6MjExMTk5MDkxOX0.Yf2S-D5EB3knp6sr-IC0Ib5dBQY8eQsnYGSzqG0lx4g"); } catch(e){ console.warn("Supabase offline, using local mode", e); } })();
 
   // 3. Helpers
   const uid = () => Math.random().toString(36).slice(2, 9);
