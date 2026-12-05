@@ -1,18 +1,32 @@
 {
-  "name": "PortalFactory Client Console",
-  "short_name": "ClientPortal",
-  "description": "Premium 1-Page Secure Portal Environment for Agency Deliverables.",
-  "start_url": "/index.html",
+  "name": "Proof Portal — KAYLEE-JANE",
+  "short_name": "Proof Portal",
+  "description": "Hi love, here's your stuff. No spreadsheets. No screenshots. Just done.",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#08080A",
-  "theme_color": "#dc2626",
+  "orientation": "portrait",
+  "background_color": "#FDF6EC",
+  "theme_color": "#5A5A2E",
   "icons": [
     {
-      "src": "https://flaticon.com",
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
