@@ -3,14 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Proof Portal — KAYLEE-JANE</title>
-<meta name="theme-color" content="#5A5A2E" />
+<title>Proof Portal</title>
+<meta name="theme-color" content="#000000" />
 <link rel="manifest" href="manifest.webmanifest" />
 <style>
-  .hero-top {
-  background: #000000;
-  color: #ffffff;
-}
   :root{
     --olive:#5A5A2E; --tobacco:#8A5A2B; --cream:#FDF6EC; --cream-2:#F3E9D6;
     --orange:#E07A2F; --charcoal:#22211C; --charcoal-soft:#5B594F;
@@ -54,7 +50,7 @@
   .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--charcoal);color:var(--cream);padding:14px 20px;border-radius:16px;font-weight:800;z-index:60;width:calc(100% - 2rem);max-width:520px;text-align:center}
   .hidden{display:none !important}
   .hero{border:2px solid var(--charcoal);border-radius:28px;overflow:hidden;margin-top:16px}
-  .hero-top{padding:28px 20px;color:#fff}
+  .hero-top{padding:28px 20px;color:#fff;background:#000}
   .hero-top h1{margin:0}
   .hero-bottom{background:var(--cream);padding:14px 20px;font-size:14px;font-weight:800}
   .total-box{background:var(--charcoal);color:var(--cream);border-radius:16px;padding:20px;margin-top:20px}
@@ -73,6 +69,7 @@
   <!-- HEADER -->
   <header>
     <span class="logo" id="brandLabel">Proof Portal</span>
+    <button id="installBtn" type="button" class="btn dark" style="display:none;min-height:48px">⬇ Install App</button>
     <div class="toggle" role="group" aria-label="Choose view">
       <button id="agencyBtn" type="button">Agency View</button>
       <button id="clientBtn" type="button" class="active client">Client View</button>
@@ -165,7 +162,7 @@
       <div class="hero-top" id="heroTop">
         <h1><span data-client-name></span> Portal</h1>
         <p style="font-size:clamp(19px,3.5vw,28px);font-weight:600">Hi <span data-first-name></span>, here’s your <span data-current-month></span>.</p>
-        <p style="display:inline-flex;gap:8px;background:rgba(0,0,0,.2);padding:8px 12px;border-radius:999px;font-size:14px;font-weight:700">🔒 <span data-client-link></span></p>
+        <p style="display:inline-flex;gap:8px;background:rgba(0,0,0,.2);padding:8px 12px;border-radius:999px;font-size:14px;font-weight:700">🔒 <span data-client-link></span></p><br /><button id="installBtnClient" type="button" class="btn" style="display:none;margin-top:12px;background:#fff;color:#000;border-color:#fff;min-height:48px">⬇ Install Proof Portal App</button><p id="installHint" style="display:none;font-size:14px;opacity:.9">On iPhone: Share → Add to Home Screen</p>
       </div>
       <div class="hero-bottom">Same link forever — new invoices add to history</div>
     </div>
@@ -210,19 +207,15 @@
 <div id="toast" class="toast hidden" role="status"></div>
 
 <!-- ================= SUPABASE — PASTE YOUR OWN KEY LOCALLY ================= -->
-<script type="module">
-  // 1. PASTE YOUR OWN KEYS HERE (locally, in your file — never share the secret key)
-  const SUPABASE_URL = "https://ffjlnzvmzmsafzfbhcwh.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_PZ__mkcF5ddkQ96es8uFvQ_8SL0mYPl;
-
-  // 2. Tiny Supabase client — no build step, no minified bundle
-  import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+<script>
+  // Supabase is optional. App works without it.
+  let supabase = null;
+  window.__supabaseReady = (async () => { try { const m = await import("https://esm.sh/@supabase/supabase-js@2"); supabase = m.createClient("https://ffjlnzvmzmsafzfbhcwh.supabase.co", "PASTE_YOUR_PUBLISHABLE_ANON_KEY_HERE"); } catch(e){ console.warn("Supabase offline, using local mode", e); } })();
 
   // 3. Helpers
   const uid = () => Math.random().toString(36).slice(2, 9);
   const slugify = (s) => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "client";
-  const colourFor = (layout) => layout === "Tobacco" ? "#8A5A2B" : layout === "Orange" ? "#E07A2F" : "#5A5A2E";
+  const colourFor = (layout) => "#000000"; // B&W locked - layout colour no longer overwrites hero
   const money = (c) => c === "£" ? "£" : c === "€" ? "€" : "$";
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => document.querySelectorAll(sel);
@@ -264,7 +257,8 @@
     $("#whatsappLink").href = `https://wa.me/?text=${encodeURIComponent(`Hi ${c.firstName}, here is your portal: ${link}`)}`;
     toast("Saved! Client link: " + link);
 
-    // Save to Supabase — portals table
+    // Save to Supabase — portals table (skip if offline)
+    if(!supabase){ toast("Saved locally. Add your Supabase key to sync it."); return; }
     const { error } = await supabase
       .from("portals")
       .upsert({ slug, client_name: c.clientName, first_name: c.firstName, currency: c.currency, base_fee: c.baseFee, layout: c.layout, payment_link: c.paymentLink, provider: c.provider }, { onConflict: "slug" });
@@ -279,6 +273,7 @@
 
   // 6. Load a portal from Supabase by slug (for the live client link)
   async function loadPortalFromSupabase(slug){
+    if(!supabase) return null;
     const { data, error } = await supabase.from("portals").select("*").eq("slug", slug).maybeSingle();
     if(error || !data) return null;
     return data;
@@ -442,34 +437,35 @@
     });
   }
 
+  // Install / Download button - PWA install is controlled by the browser, this surfaces it
+  let deferredPrompt = null;
+  const showInstall = () => { ["installBtn","installBtnClient"].forEach(id => { const b=document.getElementById(id); if(b) b.style.display="inline-flex"; }); };
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; showInstall(); });
+  const doInstall = async () => {
+    if(deferredPrompt){ deferredPrompt.prompt(); const c = await deferredPrompt.userChoice; deferredPrompt = null; if(c.outcome==="accepted") toast("Installed! Look for Proof Portal on your home screen."); return; }
+    // iPhone / no prompt yet: show manual hint
+    const h = document.getElementById("installHint"); if(h) h.style.display="block";
+    toast("On iPhone: Share → Add to Home Screen. On Android: menu → Add to Home screen / Install app.");
+  };
+  const ib = document.getElementById("installBtn"); if(ib) ib.onclick = doInstall;
+  const ibc = document.getElementById("installBtnClient"); if(ibc) ibc.onclick = doInstall;
+  // If already installed, hide buttons
+  window.addEventListener("appinstalled", () => { ["installBtn","installBtnClient"].forEach(id => { const b=document.getElementById(id); if(b) b.style.display="none"; }); });
+
   render();
 </script>
 <script>
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js");
-  }
-  <script>
-  // Backup view switch — works even if the main script fails
+  // Backup flip - standalone, runs even if main script errors
   document.addEventListener("click", function(e) {
     var btn = e.target.closest("#agencyBtn, #clientBtn");
     if (!btn) return;
-
     var agency = document.getElementById("agencyView");
     var client = document.getElementById("clientView");
     if (!agency || !client) return;
-
-    if (btn.id === "agencyBtn") {
-      agency.classList.remove("hidden");
-      client.classList.add("hidden");
-      document.getElementById("agencyBtn").classList.add("active");
-      document.getElementById("clientBtn").classList.remove("active");
-    } else {
-      client.classList.remove("hidden");
-      agency.classList.add("hidden");
-      document.getElementById("clientBtn").classList.add("active");
-      document.getElementById("agencyBtn").classList.remove("active");
-    }
+    if (btn.id === "agencyBtn") { agency.classList.remove("hidden"); client.classList.add("hidden"); }
+    else { client.classList.remove("hidden"); agency.classList.add("hidden"); }
   });
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./sw.js"); }
 </script>
 </body>
 </html>
