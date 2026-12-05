@@ -270,10 +270,11 @@
     toast("Saved! Client link: " + link);
 
     // Save to Supabase — portals table (skip if offline)
+    // FIX 1: save EVERYTHING - header + deliverables + docs + history
     if(!supabase){ toast("Saved locally. Add your Supabase key to sync it."); return; }
     const { error } = await supabase
       .from("portals")
-      .upsert({ slug, client_name: c.clientName, first_name: c.firstName, currency: c.currency, base_fee: c.baseFee, layout: c.layout, payment_link: c.paymentLink, provider: c.provider }, { onConflict: "slug" });
+      .upsert({ slug, client_name: c.clientName, first_name: c.firstName, currency: c.currency, base_fee: c.baseFee, layout: c.layout, payment_link: c.paymentLink, provider: c.provider, deliverables: c.deliverables, docs: c.docs, history: c.history, current_month: c.currentMonth }, { onConflict: "slug" });
 
     if(error){
       console.error(error);
@@ -448,7 +449,7 @@
     loadPortalFromSupabase(slugFromUrl).then(data => {
       if(!data){ toast("No saved portal for " + slugFromUrl + " yet - showing preview."); return; }
       // Replace / add this client from Supabase - do NOT leave Harlow showing
-      const mapped = { id: slugFromUrl, clientName: data.client_name, firstName: data.first_name || data.client_name, baseFee: Number(data.base_fee)||0, currency: data.currency || "£", layout: data.layout || "Olive", paymentLink: data.payment_link || "", provider: data.provider || "Stripe", currentMonth: "December 2026", deliverables: [], docs: [], history: [] };
+      const mapped = { id: slugFromUrl, clientName: data.client_name, firstName: data.first_name || data.client_name, baseFee: Number(data.base_fee)||0, currency: data.currency || "£", layout: data.layout || "Olive", paymentLink: data.payment_link || "", provider: data.provider || "Stripe", currentMonth: data.current_month || "December 2026", deliverables: Array.isArray(data.deliverables) ? data.deliverables : [], docs: Array.isArray(data.docs) ? data.docs : [], history: Array.isArray(data.history) ? data.history : [] };
       const existing = clients.findIndex(c => c.id === slugFromUrl || slugify(c.clientName) === slugFromUrl);
       if(existing >= 0) clients[existing] = { ...clients[existing], ...mapped };
       else clients.push(mapped);
