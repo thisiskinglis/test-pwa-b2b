@@ -19,7 +19,7 @@
   <meta name="twitter:image" content="https://app.akchally.com/icons/icon-512.png" />
 <link rel="manifest" href="manifest.webmanifest" />
 <style>
-  :root{
+ :root{
     --olive:#5A5A2E; --tobacco:#8A5A2B; --cream:#FDF6EC; --cream-2:#F3E9D6;
     --orange:#E07A2F; --charcoal:#22211C; --charcoal-soft:#5B594F;
     --line:#E6DCC6; --white:#FFFFFF;
@@ -78,7 +78,7 @@
 <body>
 <div class="wrap">
 
- <!-- HEADER -->
+  <!-- HEADER -->
   <header>
     <span class="logo" id="brandLabel">Proof Portal</span>
     <button id="installBtn" type="button" class="btn dark" style="display:inline-flex;min-height:48px">⬇ Install App</button>
@@ -170,6 +170,11 @@
           <button class="btn" id="installBtnAgency" type="button" style="background:#fff;color:#000;border-color:#fff;min-height:52px">⬇ Install App</button>
         </div>
 
+        <div id="popInbox" style="margin-top:28px;border-top:2px dashed var(--line);padding-top:24px">
+          <h3 style="font-size:20px;margin:0">POP — Awaiting Verification</h3>
+          <p style="font-size:14px;color:var(--charcoal-soft)">Client uploads POP. You check your bank, then Confirm Paid. Only confirmed payments move to History.</p>
+          <div id="popInboxList"></div>
+        </div>
         <div class="row">
           <button class="btn flex1" id="savePortalBtn" type="button">Save Portal</button>
           <button class="btn orange flex1" id="saveLinkBtn" type="button">Save &amp; Generate Link</button>
@@ -247,7 +252,13 @@
             <div id="bankingDetails" style="margin-top:12px;font-size:15px;line-height:1.8"></div>
             <button id="copyBankingBtn" type="button" class="btn dark" style="width:100%;margin-top:12px">Copy Banking Details</button>
           </div>
-          <button class="btn" id="paidBtn" type="button" style="min-height:60px;border-color:var(--olive);color:var(--olive)">I’ve Paid — Move to History</button>
+          <div id="pendingBox" class="hidden" style="background:#FFF3CD;border:2px solid #E6C200;border-radius:16px;padding:16px">
+            <p style="margin:0;font-weight:900">⏳ Payment Awaiting Verification</p>
+            <p id="pendingText" style="margin:6px 0 0;font-size:14px"></p>
+          </div>
+          <button class="btn" id="paidBtn" type="button" style="min-height:60px;border-color:var(--olive);color:var(--olive)">I’ve Paid — Upload POP</button>
+          <input id="popInput" type="file" accept="image/*,.pdf" class="hidden" />
+          <p style="margin:0;font-size:13px;color:var(--charcoal-soft);text-align:center">You must upload Proof of Payment. Your agency confirms it before it moves to History.</p>
         </div>
       </section>
     </div>
@@ -293,7 +304,7 @@
   let openHistory = {};
   let openDoc = null;
 
-  const current = () => clients.find(c => c.id === activeId) ?? clients[0] ?? { clientName:"", firstName:"", baseFee:0, currency:"£", layout:"Olive", paymentLink:"", provider:"Stripe", currentMonth:"December 2026", deliverables:[], docs:[], history:[] };
+  const current = () => clients.find(c => c.id === activeId) ?? clients[0] ?? { clientName:"", firstName:"", baseFee:0, currency:"£", layout:"Olive", paymentLink:"", provider:"Stripe", currentMonth:"December 2026", deliverables:[], docs:[], history:[], pendingPayments:[] };
   const clientLink = () => `${location.origin}${location.pathname}?client=${slugify(current().clientName)}`; // REAL link - your GitHub Pages URL + ?client=slug
   const approvedTotal = () => current().deliverables.filter(d => d.month === current().currentMonth && d.approved).reduce((s,d) => s + d.price, 0);
   const totalDue = () => current().baseFee + approvedTotal();
@@ -330,7 +341,7 @@
     if(!supabase){ toast("Saved locally. Add your Supabase key to sync it."); return; }
     const { error } = await supabase
       .from("portals")
-      .upsert({ slug, client_name: c.clientName, first_name: c.firstName, currency: c.currency, base_fee: c.baseFee, layout: c.layout, payment_link: c.paymentLink, provider: c.provider, deliverables: c.deliverables, docs: c.docs, history: c.history, current_month: c.currentMonth, banking_details: c.banking || {} }, { onConflict: "slug" });
+      .upsert({ slug, client_name: c.clientName, first_name: c.firstName, currency: c.currency, base_fee: c.baseFee, layout: c.layout, payment_link: c.paymentLink, provider: c.provider, deliverables: c.deliverables, docs: c.docs, history: c.history, current_month: c.currentMonth, banking_details: c.banking || {}, pending_payments: c.pendingPayments || [] }, { onConflict: "slug" });
 
     if(error){
       console.error(error);
@@ -366,7 +377,7 @@
       document.getElementById("agencyView").classList.remove("hidden");
       document.getElementById("clientView").classList.add("hidden");
       // Show empty agency creator with a blank client ready to fill
-      clients.push({ id:"new-1", clientName:"", firstName:"", baseFee:0, currency:"£", layout:"Olive", paymentLink:"", provider:"Stripe", currentMonth:"December 2026", deliverables:[], docs:[], history:[] });
+      clients.push({ id:"new-1", clientName:"", firstName:"", baseFee:0, currency:"£", layout:"Olive", paymentLink:"", provider:"Stripe", currentMonth:"December 2026", deliverables:[], docs:[], history:[], pendingPayments:[] });
       activeId = "new-1"; view = "agency";
     }
 
@@ -470,6 +481,23 @@
     else if(hasBank){ pay.style.display = "none"; }
     else { pay.style.display = "flex"; pay.removeAttribute("href"); pay.onclick = (e) => { e.preventDefault(); toast("Add a payment link or banking details in Agency View first."); }; }
 
+    // Pending POP - client box + agency inbox
+    const pend = c.pendingPayments || [];
+    const pendBox = document.getElementById("pendingBox");
+    if(pendBox){
+      if(pend.length){
+        pendBox.classList.remove("hidden");
+        const pp = pend[0];
+        document.getElementById("pendingText").textContent = pp.month + " — " + cur + pp.total + " — POP: " + pp.popName + " — uploaded " + pp.popDate;
+        const pb = document.getElementById("paidBtn"); if(pb) pb.textContent = "POP Uploaded — Awaiting Verification";
+      } else { pendBox.classList.add("hidden"); const pb2 = document.getElementById("paidBtn"); if(pb2) pb2.textContent = "I’ve Paid — Upload POP"; }
+    }
+    const inbox = document.getElementById("popInboxList");
+    if(inbox){
+      inbox.innerHTML = pend.map(pp => `<div class="item" style="flex-wrap:wrap"><b>${pp.month} — ${cur}${pp.total}<br /><span style="font-size:13px;font-weight:400">POP: ${pp.popName} • ${pp.popDate}</span></b><button class="btn olive" data-confirm-pop="${pp.id}" type="button">✓ Confirm Paid</button><button class="btn" data-reject-pop="${pp.id}" type="button">✕ Reject</button></div>`).join("") || "<p style='font-size:14px;color:var(--charcoal-soft)'>No POP awaiting verification for this client.</p>";
+      inbox.querySelectorAll("[data-confirm-pop]").forEach(b => b.onclick = () => confirmPop(b.dataset.confirmPop));
+      inbox.querySelectorAll("[data-reject-pop]").forEach(b => b.onclick = () => rejectPop(b.dataset.rejectPop));
+    }
     // History
     $("#historyList").innerHTML = c.history.map(h =>
       `<div class="history-item"><div class="history-head"><b>${h.month}<br /><span style="font-size:14px;color:var(--charcoal-soft)">${h.date}</span></b><span style="font-size:24px;font-weight:900">${cur}${h.total}</span><span class="badge">✓ Paid</span><button class="btn dark" data-history="${h.id}" type="button">View Details</button></div>${openHistory[h.id] ? `<div style="padding:16px 20px;font-size:14px">${h.items.map(i=>`<p style="display:flex;justify-content:space-between"><span>${i.name}</span><span>${cur}${i.price}</span></p>`).join("")}</div>` : ""}</div>`
@@ -495,7 +523,7 @@
   }
   function addClient(){
     const n = clients.length + 1;
-    const nc = { id:uid(), clientName:`New Client ${n}`, firstName:"Alex", baseFee:500, currency:"£", layout:"Olive", paymentLink:"", provider:"Stripe", currentMonth:"December 2026", deliverables:[], docs:[], history:[] };
+    const nc = { id:uid(), clientName:`New Client ${n}`, firstName:"Alex", baseFee:500, currency:"£", layout:"Olive", paymentLink:"", provider:"Stripe", currentMonth:"December 2026", deliverables:[], docs:[], history:[], pendingPayments:[] };
     clients.push(nc); activeId = nc.id; view = "agency";
     toast("New client added. Edit the details on the left.");
     render();
@@ -548,14 +576,31 @@
     catch { $("#linkInput").select(); toast("Select the link to copy it."); }
   };
 
-  $("#paidBtn").onclick = () => {
+  $("#paidBtn").onclick = () => { if((current().pendingPayments||[]).length){ toast("POP already uploaded — awaiting agency verification."); return; } const el = document.getElementById("popInput"); if(el) el.click(); };
+  const popEl = document.getElementById("popInput");
+  if(popEl) popEl.onchange = (e) => {
+    const f = e.target.files?.[0]; if(!f) return;
     const c = current();
-    const items = [{ name:"Base", price:c.baseFee }, ...c.deliverables.filter(d=>d.month===c.currentMonth && d.approved).map(d=>({name:d.name, price:d.price}))];
+    c.pendingPayments = c.pendingPayments || [];
+    c.pendingPayments.unshift({ id: uid(), month: c.currentMonth, total: totalDue(), status: "awaiting", popName: f.name, popDate: new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}), items: [{ name:"Base", price:c.baseFee }, ...c.deliverables.filter(d=>d.month===c.currentMonth && d.approved).map(d=>({name:d.name, price:d.price}))] });
+    toast("POP uploaded — awaiting agency verification. It will move to History once confirmed.");
+    e.target.value = ""; render();
+  };
+  function confirmPop(id){
+    const c = current();
+    const pp = (c.pendingPayments||[]).find(x=>x.id===id); if(!pp) return;
     const next = c.currentMonth === "December 2026" ? "January 2027" : c.currentMonth === "November 2026" ? "December 2026" : "February 2027";
-    c.history.unshift({ id:uid(), month:c.currentMonth, total:totalDue(), status:"Paid", date:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}), items, docs:c.docs.map(d=>d.name) });
+    c.history.unshift({ id:uid(), month:pp.month, total:pp.total, status:"Paid", date:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}), items:pp.items, docs:c.docs.map(d=>d.name), popName:pp.popName });
     c.deliverables = c.deliverables.filter(d => d.month !== c.currentMonth);
+    c.pendingPayments = (c.pendingPayments||[]).filter(x=>x.id!==id);
     c.currentMonth = next;
-    toast(`${c.currentMonth} is ready.`);
+    toast("Confirmed Paid — moved to History.");
+    render();
+  }
+  function rejectPop(id){
+    const c = current();
+    c.pendingPayments = (c.pendingPayments||[]).filter(x=>x.id!==id);
+    toast("POP rejected — client stays on Current Month.");
     render();
   };
 
@@ -584,7 +629,7 @@
         return;
       }
       // Replace / add this client from Supabase - do NOT leave Client showing
-      const mapped = { id: slugFromUrl, clientName: data.client_name, firstName: data.first_name || data.client_name, baseFee: Number(data.base_fee)||0, currency: data.currency || "£", layout: data.layout || "Olive", paymentLink: data.payment_link || "", provider: data.provider || "Stripe", currentMonth: data.current_month || "December 2026", deliverables: Array.isArray(data.deliverables) ? data.deliverables : [], docs: Array.isArray(data.docs) ? data.docs : [], history: Array.isArray(data.history) ? data.history : [], banking: data.banking_details || {} };
+      const mapped = { id: slugFromUrl, clientName: data.client_name, firstName: data.first_name || data.client_name, baseFee: Number(data.base_fee)||0, currency: data.currency || "£", layout: data.layout || "Olive", paymentLink: data.payment_link || "", provider: data.provider || "Stripe", currentMonth: data.current_month || "December 2026", deliverables: Array.isArray(data.deliverables) ? data.deliverables : [], docs: Array.isArray(data.docs) ? data.docs : [], history: Array.isArray(data.history) ? data.history : [], banking: data.banking_details || {}, pendingPayments: Array.isArray(data.pending_payments) ? data.pending_payments : [] };
       const existing = clients.findIndex(c => c.id === slugFromUrl || slugify(c.clientName) === slugFromUrl);
       if(existing >= 0) clients[existing] = { ...clients[existing], ...mapped };
       else clients.push(mapped);
