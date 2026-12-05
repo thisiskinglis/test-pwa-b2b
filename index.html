@@ -88,6 +88,15 @@
     </div>
   </header>
 
+  <!-- AGENCY LOCK - shown until passcode entered -->
+  <div id="agencyLock" class="card hidden" style="margin-top:20px">
+    <h2 style="margin:0">Agency Login</h2>
+    <p style="color:var(--charcoal-soft)">Enter your agency passcode to open Portal Creator. Clients never see this.</p>
+    <input id="passcodeInput" type="password" placeholder="Agency passcode" style="margin-top:12px" />
+    <button id="unlockBtn" type="button" class="btn dark" style="width:100%;margin-top:12px">Unlock Agency View</button>
+    <p id="passcodeError" style="display:none;color:#B00020;font-weight:800">Wrong passcode.</p>
+  </div>
+
   <!-- CLIENT SWITCHER -->
   <div class="client-tabs" id="clientTabs"></div>
   <p style="margin:10px 0 0"><span class="pill"><span class="dot"></span> Local preview — changes stay in this session</span> <span class="pill">Same link forever</span></p>
@@ -222,7 +231,9 @@
 <script>
   // Supabase is optional. App works without it.
   let supabase = null;
-  window.__supabaseReady = (async () => { try { const m = await import("https://esm.sh/@supabase/supabase-js@2"); supabase = m.createClient("https://ffjlnzvmzmsafzfbhcwh.supabase.co", "sb_publishable_PZ__mkcF5ddkQ96es8uFvQ_8SL0mYPl"); } catch(e){ console.warn("Supabase offline, using local mode", e); } })();
+  const AGENCY_PASSCODE = "CHANGE-ME-2026"; // <-- CHANGE THIS to your own passcode before selling
+  let agencyUnlocked = sessionStorage.getItem("pp_agency") === "1";
+  window.__supabaseReady = (async () => { try { const m = await import("https://esm.sh/@supabase/supabase-js@2"); supabase = m.createClient("https://ffjlnzvmzmsafzfbhcwh.supabase.co", "PASTE_YOUR_PUBLISHABLE_ANON_KEY_HERE"); } catch(e){ console.warn("Supabase offline, using local mode", e); } })();
 
   // 3. Helpers
   const uid = () => Math.random().toString(36).slice(2, 9);
@@ -232,19 +243,16 @@
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => document.querySelectorAll(sel);
 
-  // 4. Demo data — same 3 clients as before
-  let clients = [
-    { id:"harlow", clientName:"Harlow Salon", firstName:"Harlow", baseFee:500, currency:"£", layout:"Olive", paymentLink:"https://pay.example/harlow-december", provider:"Stripe", currentMonth:"December 2026", deliverables:[{id:uid(),name:"Reel",price:150,month:"December 2026",approved:false},{id:uid(),name:"TikTok",price:100,month:"December 2026",approved:false}], docs:[{id:uid(),name:"Signed Contract",kind:"PDF"}], history:[{id:uid(),month:"November 2026",total:650,status:"Paid",date:"12 Nov 2026",items:[{name:"Base",price:500},{name:"Reel",price:150}],docs:["Signed Contract"]}] },
-    { id:"luna", clientName:"Luna Coffee", firstName:"Maya", baseFee:420, currency:"$", layout:"Tobacco", paymentLink:"", provider:"PayPal", currentMonth:"December 2026", deliverables:[{id:uid(),name:"Menu Shoot",price:180,month:"December 2026",approved:false},{id:uid(),name:"Story Set",price:80,month:"December 2026",approved:true}], docs:[{id:uid(),name:"Signed Contract",kind:"PDF"}], history:[] },
-    { id:"bloom", clientName:"Bloom Studio", firstName:"June", baseFee:650, currency:"€", layout:"Orange", paymentLink:"https://pay.example/bloom-december", provider:"iKhokha", currentMonth:"December 2026", deliverables:[{id:uid(),name:"Lookbook",price:250,month:"December 2026",approved:false}], docs:[{id:uid(),name:"Signed Contract",kind:"PDF"}], history:[] },
-  ];
-  let activeId = "harlow";
+  // 4. PRODUCTION: starts empty. Agency adds real clients. No demo data.
+  let clients = [];
+  let activeId = null;
+
   let view = "client";
   let hideBranding = false;
   let openHistory = {};
   let openDoc = null;
 
-  const current = () => clients.find(c => c.id === activeId) ?? clients[0];
+  const current = () => clients.find(c => c.id === activeId) ?? clients[0] ?? { clientName:"", firstName:"", baseFee:0, currency:"£", layout:"Olive", paymentLink:"", provider:"Stripe", currentMonth:"December 2026", deliverables:[], docs:[], history:[] };
   const clientLink = () => `${location.origin}${location.pathname}?client=${slugify(current().clientName)}`; // REAL link - your GitHub Pages URL + ?client=slug
   const approvedTotal = () => current().deliverables.filter(d => d.month === current().currentMonth && d.approved).reduce((s,d) => s + d.price, 0);
   const totalDue = () => current().baseFee + approvedTotal();
@@ -294,6 +302,25 @@
 
   // 7. Render — one function, everything updates
   function render(){
+    // Lock: agency view requires passcode, client links never show lock
+    const lockEl = document.getElementById("agencyLock");
+    if(!isClientLink && !agencyUnlocked){
+      if(lockEl) lockEl.classList.remove("hidden");
+      document.getElementById("agencyView").classList.add("hidden");
+      document.getElementById("clientView").classList.add("hidden");
+      const tog = document.querySelector(".toggle"); if(tog) tog.style.display = "none";
+      return;
+    }
+    if(lockEl) lockEl.classList.add("hidden");
+    // Empty state: no clients yet
+    if(!isClientLink && clients.length === 0){
+      document.getElementById("agencyView").classList.remove("hidden");
+      document.getElementById("clientView").classList.add("hidden");
+      // Show empty agency creator with a blank client ready to fill
+      clients.push({ id:"new-1", clientName:"", firstName:"", baseFee:0, currency:"£", layout:"Olive", paymentLink:"", provider:"Stripe", currentMonth:"December 2026", deliverables:[], docs:[], history:[] });
+      activeId = "new-1"; view = "agency";
+    }
+
     const c = current();
     const cur = money(c.currency);
 
@@ -483,6 +510,12 @@
   // If already installed, hide buttons
   window.addEventListener("appinstalled", () => { ["installBtn","installBtnClient"].forEach(id => { const b=document.getElementById(id); if(b) b.style.display="none"; }); });
 
+  const unlockBtn = document.getElementById("unlockBtn");
+  if(unlockBtn) unlockBtn.onclick = () => {
+    const v = document.getElementById("passcodeInput").value;
+    if(v === AGENCY_PASSCODE){ agencyUnlocked = true; sessionStorage.setItem("pp_agency","1"); document.getElementById("passcodeError").style.display="none"; render(); }
+    else { document.getElementById("passcodeError").style.display="block"; }
+  };
   render();
 </script>
 <script>
