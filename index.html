@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Proof Portal</title>
 <meta name="theme-color" content="#000000" />
+  <!-- OG / WhatsApp preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Proof Portal — KAYLEE-JANE" />
+  <meta property="og:description" content="Hi love, here's your stuff. No spreadsheets. No screenshots. Just done." />
+  <meta property="og:url" content="https://thisiskinglis.github.io/test-pwa-b2b/" />
+  <meta property="og:image" content="https://thisiskinglis.github.io/test-pwa-b2b/icons/icon-512.png" />
+  <meta property="og:image:width" content="512" />
+  <meta property="og:image:height" content="512" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Proof Portal — KAYLEE-JANE" />
+  <meta name="twitter:description" content="Hi love, here's your stuff. No spreadsheets. No screenshots. Just done." />
+  <meta name="twitter:image" content="https://thisiskinglis.github.io/test-pwa-b2b/icons/icon-512.png" />
 <link rel="manifest" href="manifest.webmanifest" />
 <style>
   :root{
@@ -210,7 +222,7 @@
 <script>
   // Supabase is optional. App works without it.
   let supabase = null;
-  window.__supabaseReady = (async () => { try { const m = await import("https://esm.sh/@supabase/supabase-js@2"); supabase = m.createClient("https://ffjlnzvmzmsafzfbhcwh.supabase.co", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmamxuenZtem1zYWZ6ZmJoY3doIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MTQ5MTksImV4cCI6MjExMTk5MDkxOX0.Yf2S-D5EB3knp6sr-IC0Ib5dBQY8eQsnYGSzqG0lx4g"); } catch(e){ console.warn("Supabase offline, using local mode", e); } })();
+  window.__supabaseReady = (async () => { try { const m = await import("https://esm.sh/@supabase/supabase-js@2"); supabase = m.createClient("https://ffjlnzvmzmsafzfbhcwh.supabase.co", "PASTE_YOUR_PUBLISHABLE_ANON_KEY_HERE"); } catch(e){ console.warn("Supabase offline, using local mode", e); } })();
 
   // 3. Helpers
   const uid = () => Math.random().toString(36).slice(2, 9);
@@ -233,7 +245,7 @@
   let openDoc = null;
 
   const current = () => clients.find(c => c.id === activeId) ?? clients[0];
-  const clientLink = () => `https://${slugify(current().clientName)}.portalfactory.com`;
+  const clientLink = () => `${location.origin}${location.pathname}?client=${slugify(current().clientName)}`; // REAL link - your GitHub Pages URL + ?client=slug
   const approvedTotal = () => current().deliverables.filter(d => d.month === current().currentMonth && d.approved).reduce((s,d) => s + d.price, 0);
   const totalDue = () => current().baseFee + approvedTotal();
 
@@ -248,7 +260,7 @@
   async function handleSaveClick(){
     const c = current();
     const slug = slugify(c.clientName);
-    const link = `https://${slug}.portalfactory.com`;
+    const link = `${location.origin}${location.pathname}?client=${slug}`; // REAL link - do not use portalfactory.com, it does not exist
 
     // Show the link right away
     $("#linkBox").classList.remove("hidden");
@@ -429,11 +441,20 @@
     render();
   };
 
-  // 9. If the URL has ?client=harlow-salon, try to load that portal
+  // 9. If URL has ?client=jack-swish, load THAT client from Supabase and SHOW him
   const slugFromUrl = new URLSearchParams(location.search).get("client");
   if(slugFromUrl){
+    view = "client"; // client links always open in Client View, never Agency View
     loadPortalFromSupabase(slugFromUrl).then(data => {
-      if(data) toast("Loaded " + data.client_name + " from Supabase.");
+      if(!data){ toast("No saved portal for " + slugFromUrl + " yet - showing preview."); return; }
+      // Replace / add this client from Supabase - do NOT leave Harlow showing
+      const mapped = { id: slugFromUrl, clientName: data.client_name, firstName: data.first_name || data.client_name, baseFee: Number(data.base_fee)||0, currency: data.currency || "£", layout: data.layout || "Olive", paymentLink: data.payment_link || "", provider: data.provider || "Stripe", currentMonth: "December 2026", deliverables: [], docs: [], history: [] };
+      const existing = clients.findIndex(c => c.id === slugFromUrl || slugify(c.clientName) === slugFromUrl);
+      if(existing >= 0) clients[existing] = { ...clients[existing], ...mapped };
+      else clients.push(mapped);
+      activeId = slugFromUrl;
+      render();
+      toast("Loaded " + data.client_name + " from Supabase.");
     });
   }
 
