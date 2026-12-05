@@ -1423,7 +1423,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   // PASTE YOUR OWN KEYS HERE...
-  const SUPABASE_URL = ...
+  const SUPABASE_URL = "https://ffjlnzvmzmsafzfbhcwh.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_PZ__mkcF5ddkQ96es8uFvQ_8SL0mYPl";
   const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -1472,6 +1472,15 @@ window.savePortalToSupabase = savePortalToSupabase;
     const { data: docs } = await supabase.from('documents').select('*').eq('portal_id', portal.id);
     return { portal, invoices, docs };
   }
+    // Makes the portal data available to the Save button
+  async function handleSaveClick(portal){
+    const saved = await savePortalToSupabase(portal);
+    if(!saved) return;
+    alert("Saved! Client link: " + saved.link);
+    return saved;
+  }
+  window.handleSaveClick = handleSaveClick;
+  window.savePortalToSupabase = savePortalToSupabase;
 </script>
   
 </head>
