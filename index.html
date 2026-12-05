@@ -78,7 +78,7 @@
 <body>
 <div class="wrap">
 
-  <!-- HEADER -->
+ <!-- HEADER -->
   <header>
     <span class="logo" id="brandLabel">Proof Portal</span>
     <button id="installBtn" type="button" class="btn dark" style="display:inline-flex;min-height:48px">⬇ Install App</button>
@@ -107,7 +107,7 @@
     <!-- CLIENT SEARCH - type to find client to invoice -->
     <div style="position:relative;margin-top:16px">
       <label><span style="display:block;font-size:14px;font-weight:800;margin-bottom:8px">Find client to invoice — type their name</span>
-      <input id="clientSearch" placeholder="Type client name, e.g. Chr…" autocomplete="off" style="width:100%" />
+      <input id="clientSearch" placeholder="Type client name…" autocomplete="off" style="width:100%" />
       </label>
       <div id="clientSearchResults" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:20;background:#fff;border:2px solid var(--charcoal);border-radius:12px;overflow:hidden;margin-top:6px;max-height:280px;overflow-y:auto"></div>
     </div>
@@ -130,7 +130,17 @@
           <label><span>Provider</span>
             <select id="provider"><option>Stripe</option><option>iKhokha</option><option>PayPal</option></select>
           </label>
-          <label style="grid-column:1/-1"><span>Payment Link</span><input id="paymentLink" placeholder="https://…" /></label>
+          <label style="grid-column:1/-1"><span>Payment Link</span><input id="paymentLink" placeholder="https://… — leave blank if client pays by bank transfer" /></label>
+          <div style="grid-column:1/-1;border:2px dashed var(--line);border-radius:12px;padding:16px">
+            <p style="margin:0;font-weight:900">Banking Details — shown to client if no Payment Link</p>
+            <div style="display:grid;gap:12px;margin-top:12px">
+              <label><span>Bank Name</span><input id="bankName" placeholder="e.g. Your Bank" /></label>
+              <label><span>Account Name</span><input id="accountName" placeholder="e.g. Agency Ltd" /></label>
+              <label><span>Account Number</span><input id="accountNumber" placeholder="e.g. 12345678" /></label>
+              <label><span>Sort Code / Branch Code</span><input id="sortCode" placeholder="e.g. 20-00-00 / 221426" /></label>
+              <label><span>Payment Reference</span><input id="paymentRef" placeholder="e.g. Client Name - Month Year" /></label>
+            </div>
+          </div>
         </div>
 
         <div style="margin-top:28px;border-top:2px dashed var(--line);padding-top:24px">
@@ -175,7 +185,7 @@
             <a class="btn flex1" id="whatsappLink" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--olive);color:#fff;border-color:var(--olive)">Send via WhatsApp</a>
           </div>
         </div>
-        <p style="text-align:center;font-size:14px;font-weight:700">Same link forever — new invoices add to history. Check the link ends with your client name, e.g. ?client=christ - not ?client=client.</p>
+        <p style="text-align:center;font-size:14px;font-weight:700">Same link forever — new invoices add to history. Check the link ends with your client name, e.g. ?client=client-name - not ?client=client.</p>
       </section>
 
       <aside class="card soft" style="height:fit-content">
@@ -210,7 +220,7 @@
         <p style="font-size:clamp(19px,3.5vw,28px);font-weight:600">Hi <span data-first-name></span>, here’s your <span data-current-month></span>.</p>
         <p style="display:inline-flex;gap:8px;background:rgba(0,0,0,.2);padding:8px 12px;border-radius:999px;font-size:14px;font-weight:700">🔒 <span data-client-link></span></p><br /><button id="installBtnClient" type="button" class="btn" style="display:inline-flex;margin-top:12px;background:#fff;color:#000;border-color:#fff;min-height:48px">⬇ Install Proof Portal App</button><p id="installHint" style="display:none;font-size:14px;opacity:.9">On iPhone: Share → Add to Home Screen</p>
       </div>
-      <div class="hero-bottom">Same link forever — new invoices add to history. Check the link ends with your client name, e.g. ?client=christ - not ?client=client.</div>
+      <div class="hero-bottom">Same link forever — new invoices add to history. Check the link ends with your client name, e.g. ?client=client-name - not ?client=client.</div>
     </div>
 
     <div class="grid">
@@ -231,6 +241,12 @@
         </div>
         <div style="display:grid;gap:12px;margin-top:16px">
           <a class="btn orange" id="payBtn" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:60px">Pay Now</a>
+          <div id="bankingBox" class="hidden" style="background:#fff;border:2px solid var(--charcoal);border-radius:16px;padding:18px">
+            <p style="margin:0;font-size:18px;font-weight:900">Pay by Bank Transfer</p>
+            <p style="margin:6px 0 0;font-size:14px;color:var(--charcoal-soft)">No payment link for this client — use these details instead. Use the reference so we can match your payment.</p>
+            <div id="bankingDetails" style="margin-top:12px;font-size:15px;line-height:1.8"></div>
+            <button id="copyBankingBtn" type="button" class="btn dark" style="width:100%;margin-top:12px">Copy Banking Details</button>
+          </div>
           <button class="btn" id="paidBtn" type="button" style="min-height:60px;border-color:var(--olive);color:var(--olive)">I’ve Paid — Move to History</button>
         </div>
       </section>
@@ -293,7 +309,7 @@
   async function handleSaveClick(){
     // FIX: never save with empty name - that creates ?client=client
     if(!current().clientName || !current().clientName.trim()){
-      toast("Add the Client Name first - e.g. Christ - before you Save.");
+      toast("Add the Client Name first - before you Save.");
       // Jump back to the name field
       const el = document.getElementById("clientName"); if(el) el.focus();
       return;
@@ -314,7 +330,7 @@
     if(!supabase){ toast("Saved locally. Add your Supabase key to sync it."); return; }
     const { error } = await supabase
       .from("portals")
-      .upsert({ slug, client_name: c.clientName, first_name: c.firstName, currency: c.currency, base_fee: c.baseFee, layout: c.layout, payment_link: c.paymentLink, provider: c.provider, deliverables: c.deliverables, docs: c.docs, history: c.history, current_month: c.currentMonth }, { onConflict: "slug" });
+      .upsert({ slug, client_name: c.clientName, first_name: c.firstName, currency: c.currency, base_fee: c.baseFee, layout: c.layout, payment_link: c.paymentLink, provider: c.provider, deliverables: c.deliverables, docs: c.docs, history: c.history, current_month: c.currentMonth, banking_details: c.banking || {} }, { onConflict: "slug" });
 
     if(error){
       console.error(error);
@@ -394,6 +410,9 @@
     $("#layout").value = c.layout;
     $("#provider").value = c.provider;
     $("#paymentLink").value = c.paymentLink;
+    const bk = c.banking || {};
+    const setVal = (id, v) => { const el = document.getElementById(id); if(el) el.value = v || ""; };
+    setVal("bankName", bk.bankName); setVal("accountName", bk.accountName); setVal("accountNumber", bk.accountNumber); setVal("sortCode", bk.sortCode); setVal("paymentRef", bk.paymentRef);
 
     // Agency items
     $("#agencyItems").innerHTML = c.deliverables.map(d =>
@@ -422,11 +441,34 @@
       render();
     });
 
+    // Pay button vs Banking Details
+    const bk2 = c.banking || {};
+    const hasBank = !!(bk2.bankName || bk2.accountNumber);
+    const bankBox = document.getElementById("bankingBox");
+    if(bankBox){
+      if(!c.paymentLink && hasBank){
+        bankBox.classList.remove("hidden");
+        document.getElementById("bankingDetails").innerHTML = [
+          bk2.bankName ? "<p style='margin:0'><b>Bank:</b> " + bk2.bankName + "</p>" : "",
+          bk2.accountName ? "<p style='margin:0'><b>Account Name:</b> " + bk2.accountName + "</p>" : "",
+          bk2.accountNumber ? "<p style='margin:0'><b>Account Number:</b> " + bk2.accountNumber + "</p>" : "",
+          bk2.sortCode ? "<p style='margin:0'><b>Sort / Branch Code:</b> " + bk2.sortCode + "</p>" : "",
+          bk2.paymentRef ? "<p style='margin:0'><b>Reference:</b> " + bk2.paymentRef + "</p>" : "",
+          "<p style='margin:8px 0 0'><b>Amount Due:</b> " + cur + totalDue() + "</p>"
+        ].join("");
+      } else { bankBox.classList.add("hidden"); }
+    }
+    const copyBank = document.getElementById("copyBankingBtn");
+    if(copyBank) copyBank.onclick = async () => {
+      const txt = "Bank: " + (bk2.bankName||"") + "\nAccount Name: " + (bk2.accountName||"") + "\nAccount Number: " + (bk2.accountNumber||"") + "\nSort / Branch: " + (bk2.sortCode||"") + "\nReference: " + (bk2.paymentRef||"") + "\nAmount: " + cur + totalDue();
+      try { await navigator.clipboard.writeText(txt); toast("Banking details copied."); } catch { toast("Select the details to copy them."); }
+    };
     // Pay button
     const pay = $("#payBtn");
     pay.textContent = "Pay Now via " + c.provider;
-    if(c.paymentLink){ pay.href = c.paymentLink; pay.onclick = null; }
-    else { pay.removeAttribute("href"); pay.onclick = (e) => { e.preventDefault(); toast("Add a payment link in Agency View first."); }; }
+    if(c.paymentLink){ pay.href = c.paymentLink; pay.onclick = null; pay.style.display = "flex"; }
+    else if(hasBank){ pay.style.display = "none"; }
+    else { pay.style.display = "flex"; pay.removeAttribute("href"); pay.onclick = (e) => { e.preventDefault(); toast("Add a payment link or banking details in Agency View first."); }; }
 
     // History
     $("#historyList").innerHTML = c.history.map(h =>
@@ -475,6 +517,8 @@
   $("#layout").onchange = (e) => updateClient({ layout: e.target.value });
   $("#provider").onchange = (e) => updateClient({ provider: e.target.value });
   $("#paymentLink").oninput = (e) => updateClient({ paymentLink: e.target.value });
+  const bankInput = (id, key) => { const el = document.getElementById(id); if(el) el.oninput = (e) => { const c = current(); c.banking = c.banking || {}; c.banking[key] = e.target.value; render(); }; };
+  bankInput("bankName", "bankName"); bankInput("accountName", "accountName"); bankInput("accountNumber", "accountNumber"); bankInput("sortCode", "sortCode"); bankInput("paymentRef", "paymentRef");
 
   $("#addItemBtn").onclick = () => {
     const name = $("#itemName").value.trim();
@@ -516,7 +560,7 @@
   };
 
   // 9. CLIENT LINK MODE: if ?client= is present, this is a CLIENT, not you.
-  // Hide Agency View completely - client must never see it or Harlow demo data.
+  // Hide Agency View completely - client must never see it or Client demo data.
   const slugFromUrl = new URLSearchParams(location.search).get("client");
   const isClientLink = !!slugFromUrl;
   // Show download banner on client links
@@ -527,7 +571,7 @@
     // Hide toggle + tabs immediately, before render
     const tog = document.querySelector(".toggle"); if(tog) tog.style.display = "none";
     const tabs = document.getElementById("clientTabs"); if(tabs) tabs.style.display = "none";
-    // Show a loading state, NOT Harlow demo data
+    // Show a loading state, NOT Client demo data
     document.querySelectorAll("[data-client-name]").forEach(el => el.textContent = "Loading…");
   }
   if(slugFromUrl){
@@ -539,8 +583,8 @@
         toast("No saved portal for " + slugFromUrl + " yet.");
         return;
       }
-      // Replace / add this client from Supabase - do NOT leave Harlow showing
-      const mapped = { id: slugFromUrl, clientName: data.client_name, firstName: data.first_name || data.client_name, baseFee: Number(data.base_fee)||0, currency: data.currency || "£", layout: data.layout || "Olive", paymentLink: data.payment_link || "", provider: data.provider || "Stripe", currentMonth: data.current_month || "December 2026", deliverables: Array.isArray(data.deliverables) ? data.deliverables : [], docs: Array.isArray(data.docs) ? data.docs : [], history: Array.isArray(data.history) ? data.history : [] };
+      // Replace / add this client from Supabase - do NOT leave Client showing
+      const mapped = { id: slugFromUrl, clientName: data.client_name, firstName: data.first_name || data.client_name, baseFee: Number(data.base_fee)||0, currency: data.currency || "£", layout: data.layout || "Olive", paymentLink: data.payment_link || "", provider: data.provider || "Stripe", currentMonth: data.current_month || "December 2026", deliverables: Array.isArray(data.deliverables) ? data.deliverables : [], docs: Array.isArray(data.docs) ? data.docs : [], history: Array.isArray(data.history) ? data.history : [], banking: data.banking_details || {} };
       const existing = clients.findIndex(c => c.id === slugFromUrl || slugify(c.clientName) === slugFromUrl);
       if(existing >= 0) clients[existing] = { ...clients[existing], ...mapped };
       else clients.push(mapped);
