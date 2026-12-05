@@ -81,7 +81,7 @@
   <!-- HEADER -->
   <header>
     <span class="logo" id="brandLabel">Proof Portal</span>
-    <button id="installBtn" type="button" class="btn dark" style="display:none;min-height:48px">⬇ Install App</button>
+    <button id="installBtn" type="button" class="btn dark" style="display:inline-flex;min-height:48px">⬇ Install App</button>
     <div class="toggle" role="group" aria-label="Choose view">
       <button id="agencyBtn" type="button">Agency View</button>
       <button id="clientBtn" type="button" class="active client">Client View</button>
@@ -174,7 +174,7 @@
       <div class="hero-top" id="heroTop">
         <h1><span data-client-name></span> Portal</h1>
         <p style="font-size:clamp(19px,3.5vw,28px);font-weight:600">Hi <span data-first-name></span>, here’s your <span data-current-month></span>.</p>
-        <p style="display:inline-flex;gap:8px;background:rgba(0,0,0,.2);padding:8px 12px;border-radius:999px;font-size:14px;font-weight:700">🔒 <span data-client-link></span></p><br /><button id="installBtnClient" type="button" class="btn" style="display:none;margin-top:12px;background:#fff;color:#000;border-color:#fff;min-height:48px">⬇ Install Proof Portal App</button><p id="installHint" style="display:none;font-size:14px;opacity:.9">On iPhone: Share → Add to Home Screen</p>
+        <p style="display:inline-flex;gap:8px;background:rgba(0,0,0,.2);padding:8px 12px;border-radius:999px;font-size:14px;font-weight:700">🔒 <span data-client-link></span></p><br /><button id="installBtnClient" type="button" class="btn" style="display:inline-flex;margin-top:12px;background:#fff;color:#000;border-color:#fff;min-height:48px">⬇ Install Proof Portal App</button><p id="installHint" style="display:none;font-size:14px;opacity:.9">On iPhone: Share → Add to Home Screen</p>
       </div>
       <div class="hero-bottom">Same link forever — new invoices add to history</div>
     </div>
@@ -298,8 +298,7 @@
     const cur = money(c.currency);
 
     // View toggle
-    $("#agencyView").classList.toggle("hidden", view !== "agency");
-    $("#clientView").classList.toggle("hidden", view !== "client");
+    if(isClientLink){ $("#agencyView").classList.add("hidden"); $("#clientView").classList.remove("hidden"); } else { $("#agencyView").classList.toggle("hidden", view !== "agency"); $("#clientView").classList.toggle("hidden", view !== "client"); }
     $("#agencyBtn").classList.toggle("active", view === "agency");
     $("#clientBtn").classList.toggle("active", view === "client");
     $("#brandLabel").textContent = hideBranding ? "" : "Proof Portal";
@@ -442,12 +441,22 @@
     render();
   };
 
-  // 9. If URL has ?client=jack-swish, load THAT client from Supabase and SHOW him
+  // 9. CLIENT LINK MODE: if ?client= is present, this is a CLIENT, not you.
+  // Hide Agency View completely - client must never see it or Harlow demo data.
   const slugFromUrl = new URLSearchParams(location.search).get("client");
+  const isClientLink = !!slugFromUrl;
+  if(isClientLink){
+    view = "client";
+    // Hide toggle + tabs immediately, before render
+    const tog = document.querySelector(".toggle"); if(tog) tog.style.display = "none";
+    const tabs = document.getElementById("clientTabs"); if(tabs) tabs.style.display = "none";
+    // Show a loading state, NOT Harlow demo data
+    document.querySelectorAll("[data-client-name]").forEach(el => el.textContent = "Loading…");
+  }
   if(slugFromUrl){
     view = "client"; // client links always open in Client View, never Agency View
     loadPortalFromSupabase(slugFromUrl).then(data => {
-      if(!data){ toast("No saved portal for " + slugFromUrl + " yet - showing preview."); return; }
+      if(!data){ document.querySelectorAll("[data-client-name]").forEach(el => el.textContent = "Portal not found"); toast("No saved portal for " + slugFromUrl + " yet. Ask your agency to Save it again."); return; }
       // Replace / add this client from Supabase - do NOT leave Harlow showing
       const mapped = { id: slugFromUrl, clientName: data.client_name, firstName: data.first_name || data.client_name, baseFee: Number(data.base_fee)||0, currency: data.currency || "£", layout: data.layout || "Olive", paymentLink: data.payment_link || "", provider: data.provider || "Stripe", currentMonth: data.current_month || "December 2026", deliverables: Array.isArray(data.deliverables) ? data.deliverables : [], docs: Array.isArray(data.docs) ? data.docs : [], history: Array.isArray(data.history) ? data.history : [] };
       const existing = clients.findIndex(c => c.id === slugFromUrl || slugify(c.clientName) === slugFromUrl);
