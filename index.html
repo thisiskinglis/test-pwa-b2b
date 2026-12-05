@@ -7,15 +7,15 @@
 <meta name="theme-color" content="#000000" />
   <!-- OG / WhatsApp preview -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Proof Portal — KAYLEE-JANE" />
-  <meta property="og:description" content="Hi love, here's your stuff. No spreadsheets. No screenshots. Just done." />
+  <meta property="og:title" content="Proof Portal — ABC Corp" />
+  <meta property="og:description" content="Your itemised cost breakdown and formal invoice are ready. No spreadsheets. No screenshots. Just a clear, fully finalised summary, securely saved and accessible anytime in the app." />
   <meta property="og:url" content="https://app.akchally.com/" />
   <meta property="og:image" content="https://app.akchally.com/icons/icon-512.png" />
   <meta property="og:image:width" content="512" />
   <meta property="og:image:height" content="512" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Proof Portal — KAYLEE-JANE" />
-  <meta name="twitter:description" content="Hi love, here's your stuff. No spreadsheets. No screenshots. Just done." />
+  <meta name="twitter:description" content="Your itemised cost breakdown and formal invoice are ready. No spreadsheets. No screenshots. Just a clear, fully finalised summary, securely saved and accessible anytime in the app." />
   <meta name="twitter:image" content="https://app.akchally.com/icons/icon-512.png" />
 <link rel="manifest" href="manifest.webmanifest" />
 <style>
@@ -104,6 +104,13 @@
   <!-- ================= AGENCY VIEW ================= -->
   <main id="agencyView" class="hidden">
     <h1>Portal Creator</h1>
+    <!-- CLIENT SEARCH - type to find client to invoice -->
+    <div style="position:relative;margin-top:16px">
+      <label><span style="display:block;font-size:14px;font-weight:800;margin-bottom:8px">Find client to invoice — type their name</span>
+      <input id="clientSearch" placeholder="Type client name, e.g. Chr…" autocomplete="off" style="width:100%" />
+      </label>
+      <div id="clientSearchResults" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:20;background:#fff;border:2px solid var(--charcoal);border-radius:12px;overflow:hidden;margin-top:6px;max-height:280px;overflow-y:auto"></div>
+    </div>
     <p class="lead">Build <span data-client-name></span>’s portal. Every change below updates the client preview instantly.</p>
 
     <div class="grid">
@@ -145,6 +152,14 @@
           <div id="agencyDocs"></div>
         </div>
 
+        <div class="row" style="background:#000;color:#fff;border-radius:16px;padding:16px">
+          <div style="flex:1;min-width:220px">
+            <p style="margin:0;font-size:17px;font-weight:900">⬇ Install Proof Portal on your phone</p>
+            <p style="margin:4px 0 0;font-size:14px;opacity:.9">Install once, then manage all your clients from your home screen.</p>
+          </div>
+          <button class="btn" id="installBtnAgency" type="button" style="background:#fff;color:#000;border-color:#fff;min-height:52px">⬇ Install App</button>
+        </div>
+
         <div class="row">
           <button class="btn flex1" id="savePortalBtn" type="button">Save Portal</button>
           <button class="btn orange flex1" id="saveLinkBtn" type="button">Save &amp; Generate Link</button>
@@ -176,6 +191,16 @@
       </aside>
     </div>
   </main>
+
+  <!-- CLIENT DOWNLOAD BANNER - first thing client sees -->
+  <div id="clientDownloadBanner" style="display:none;background:#000;color:#fff;border-radius:16px;padding:16px 18px;margin-top:16px;align-items:center;gap:12px;flex-wrap:wrap">
+    <div style="flex:1;min-width:220px">
+      <p style="margin:0;font-size:18px;font-weight:900">⬇ Download the Proof Portal app</p>
+      <p style="margin:4px 0 0;font-size:14px;opacity:.9">Save this portal to your home screen so you always have your link, invoices & history in one tap.</p>
+      <p id="clientInstallHint" style="display:none;margin:8px 0 0;font-size:14px;background:rgba(255,255,255,.15);padding:8px 12px;border-radius:999px">On iPhone: tap Share <span style="font-size:16px">↗</span> → Add to Home Screen</p>
+    </div>
+    <button id="installBtnClientTop" type="button" class="btn" style="background:#fff;color:#000;border-color:#fff;min-height:52px;font-size:16px">⬇ Install App</button>
+  </div>
 
   <!-- ================= CLIENT VIEW ================= -->
   <main id="clientView">
@@ -319,6 +344,7 @@
       return;
     }
     if(lockEl) lockEl.classList.add("hidden");
+    const b2 = document.getElementById("clientDownloadBanner"); if(b2) b2.style.display = isClientLink ? "flex" : "none";
     // Empty state: no clients yet
     if(!isClientLink && clients.length === 0){
       document.getElementById("agencyView").classList.remove("hidden");
@@ -413,6 +439,18 @@
     Object.assign(current(), patch);
     render();
   }
+  // Client search - filter as you type, tap to load that client
+  function renderClientSearch(q){
+    const box = document.getElementById("clientSearchResults");
+    if(!box) return;
+    q = (q||"").trim().toLowerCase();
+    if(!q){ box.style.display = "none"; box.innerHTML = ""; return; }
+    const matches = clients.filter(c => (c.clientName||"").toLowerCase().includes(q));
+    if(!matches.length){ box.style.display = "block"; box.innerHTML = '<p style="padding:14px 16px;margin:0;font-weight:700">No client called "' + q + '" yet. Add them as a new client below.</p>'; return; }
+    box.style.display = "block";
+    box.innerHTML = matches.map(c => '<button type="button" data-search-client="' + c.id + '" style="display:flex;justify-content:space-between;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:14px 16px;font-weight:800;cursor:pointer"><span>' + c.clientName + '</span><span style="opacity:.6;font-weight:700">Load →</span></button>').join("");
+    box.querySelectorAll("[data-search-client]").forEach(b => b.onclick = () => { activeId = b.dataset.searchClient; view = "agency"; const inp = document.getElementById("clientSearch"); if(inp) inp.value = ""; box.style.display = "none"; render(); toast("Loaded " + current().clientName); });
+  }
   function addClient(){
     const n = clients.length + 1;
     const nc = { id:uid(), clientName:`New Client ${n}`, firstName:"Alex", baseFee:500, currency:"£", layout:"Olive", paymentLink:"", provider:"Stripe", currentMonth:"December 2026", deliverables:[], docs:[], history:[] };
@@ -426,6 +464,8 @@
   $("#clientBtn").onclick = () => { view = "client"; render(); };
   $("#openClientBtn").onclick = () => { view = "client"; render(); };
   $("#addClientBtn").onclick = addClient;
+  const cs = document.getElementById("clientSearch"); if(cs) cs.oninput = (e) => renderClientSearch(e.target.value);
+  document.addEventListener("click", (e) => { if(!e.target.closest("#clientSearch") && !e.target.closest("#clientSearchResults")){ const b = document.getElementById("clientSearchResults"); if(b) b.style.display = "none"; } });
   $("#hideBranding").onchange = (e) => { hideBranding = e.target.checked; render(); };
 
   $("#clientName").oninput = (e) => updateClient({ clientName: e.target.value });
@@ -479,6 +519,9 @@
   // Hide Agency View completely - client must never see it or Harlow demo data.
   const slugFromUrl = new URLSearchParams(location.search).get("client");
   const isClientLink = !!slugFromUrl;
+  // Show download banner on client links
+  const _banner = document.getElementById("clientDownloadBanner");
+  if(isClientLink && _banner) _banner.style.display = "flex";
   if(isClientLink){
     view = "client";
     // Hide toggle + tabs immediately, before render
@@ -518,6 +561,11 @@
     toast("On iPhone: Share → Add to Home Screen. On Android: menu → Add to Home screen / Install app.");
   };
   const ib = document.getElementById("installBtn"); if(ib) ib.onclick = doInstall;
+  const iba = document.getElementById("installBtnAgency"); if(iba) iba.onclick = doInstall;
+  const ibt = document.getElementById("installBtnClientTop"); if(ibt) ibt.onclick = () => {
+    const h = document.getElementById("clientInstallHint"); if(h) h.style.display = "block";
+    doInstall();
+  };
   const ibc = document.getElementById("installBtnClient"); if(ibc) ibc.onclick = doInstall;
   // If already installed, hide buttons
   window.addEventListener("appinstalled", () => { ["installBtn","installBtnClient"].forEach(id => { const b=document.getElementById(id); if(b) b.style.display="none"; }); });
