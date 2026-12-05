@@ -160,7 +160,7 @@
             <a class="btn flex1" id="whatsappLink" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--olive);color:#fff;border-color:var(--olive)">Send via WhatsApp</a>
           </div>
         </div>
-        <p style="text-align:center;font-size:14px;font-weight:700">Same link forever — new invoices add to history</p>
+        <p style="text-align:center;font-size:14px;font-weight:700">Same link forever — new invoices add to history. Check the link ends with your client name, e.g. ?client=christ - not ?client=client.</p>
       </section>
 
       <aside class="card soft" style="height:fit-content">
@@ -185,7 +185,7 @@
         <p style="font-size:clamp(19px,3.5vw,28px);font-weight:600">Hi <span data-first-name></span>, here’s your <span data-current-month></span>.</p>
         <p style="display:inline-flex;gap:8px;background:rgba(0,0,0,.2);padding:8px 12px;border-radius:999px;font-size:14px;font-weight:700">🔒 <span data-client-link></span></p><br /><button id="installBtnClient" type="button" class="btn" style="display:inline-flex;margin-top:12px;background:#fff;color:#000;border-color:#fff;min-height:48px">⬇ Install Proof Portal App</button><p id="installHint" style="display:none;font-size:14px;opacity:.9">On iPhone: Share → Add to Home Screen</p>
       </div>
-      <div class="hero-bottom">Same link forever — new invoices add to history</div>
+      <div class="hero-bottom">Same link forever — new invoices add to history. Check the link ends with your client name, e.g. ?client=christ - not ?client=client.</div>
     </div>
 
     <div class="grid">
@@ -231,7 +231,7 @@
 <script>
   // Supabase is optional. App works without it.
   let supabase = null;
-  const AGENCY_PASSCODE = "thisisportal"; // <-- CHANGE THIS to your own passcode before selling
+  const AGENCY_PASSCODE = "CHANGE-ME-2026"; // <-- CHANGE THIS to your own passcode before selling
   let agencyUnlocked = sessionStorage.getItem("pp_agency") === "1";
   window.__supabaseReady = (async () => { try { const m = await import("https://esm.sh/@supabase/supabase-js@2"); supabase = m.createClient("https://ffjlnzvmzmsafzfbhcwh.supabase.co", "PASTE_YOUR_PUBLISHABLE_ANON_KEY_HERE"); } catch(e){ console.warn("Supabase offline, using local mode", e); } })();
 
@@ -266,6 +266,13 @@
 
   // 5. SAVE — this is the button wiring
   async function handleSaveClick(){
+    // FIX: never save with empty name - that creates ?client=client
+    if(!current().clientName || !current().clientName.trim()){
+      toast("Add the Client Name first - e.g. Christ - before you Save.");
+      // Jump back to the name field
+      const el = document.getElementById("clientName"); if(el) el.focus();
+      return;
+    }
     const c = current();
     const slug = slugify(c.clientName);
     const link = `${location.origin}${location.pathname}?client=${slug}`; // REAL link - do not use portalfactory.com, it does not exist
@@ -483,7 +490,12 @@
   if(slugFromUrl){
     view = "client"; // client links always open in Client View, never Agency View
     loadPortalFromSupabase(slugFromUrl).then(data => {
-      if(!data){ document.querySelectorAll("[data-client-name]").forEach(el => el.textContent = "Portal not found"); toast("No saved portal for " + slugFromUrl + " yet. Ask your agency to Save it again."); return; }
+      if(!data){
+        // Show a clean error, not "Portal not found Portal"
+        const hero = document.getElementById("heroTop"); if(hero) hero.innerHTML = '<h1 style="font-size:42px;line-height:1">Portal not found</h1><p style="font-size:18px">No saved portal for <b>' + slugFromUrl + '</b> yet.</p><p style="font-size:15px;opacity:.9">Ask your agency to open Agency View, fill in the Client Name, and tap Save & Generate Link again.</p>';
+        toast("No saved portal for " + slugFromUrl + " yet.");
+        return;
+      }
       // Replace / add this client from Supabase - do NOT leave Harlow showing
       const mapped = { id: slugFromUrl, clientName: data.client_name, firstName: data.first_name || data.client_name, baseFee: Number(data.base_fee)||0, currency: data.currency || "£", layout: data.layout || "Olive", paymentLink: data.payment_link || "", provider: data.provider || "Stripe", currentMonth: data.current_month || "December 2026", deliverables: Array.isArray(data.deliverables) ? data.deliverables : [], docs: Array.isArray(data.docs) ? data.docs : [], history: Array.isArray(data.history) ? data.history : [] };
       const existing = clients.findIndex(c => c.id === slugFromUrl || slugify(c.clientName) === slugFromUrl);
