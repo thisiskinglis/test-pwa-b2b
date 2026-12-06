@@ -123,7 +123,26 @@ const clientLink=()=>`${location.origin}${location.pathname}?client=${slugify(cu
 const approvedTotal=()=>current().deliverables.filter(d=>d.month===current().currentMonth&&d.approved).reduce((s,d)=>s+d.price,0);
 const totalDue=()=>current().baseFee+approvedTotal();
 function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.remove("hidden");setTimeout(()=>el.classList.add("hidden"),3200);}
-async function handleSaveClick(){if(!current().clientName||!current().clientName.trim()){toast("Add the Client Name first - before you Save.");const el=document.getElementById("clientName");if(el)el.focus();return;}const c=current();const slug=slugify(c.clientName);const link=`${location.origin}${location.pathname}?client=${slug}`;$("#linkBox").classList.remove("hidden");$("#linkText").textContent=link;$("#linkInput").value=link;$("#whatsappLink").href=`https://wa.me/?text=${encodeURIComponent(`Hi ${c.firstName}, here is your portal: ${link}`)}`;toast("Saved! Client link: "+link);if(!supabase){toast("Saved locally. Add your Supabase key to sync it.");return;}const{error}=await supabase.from("portals").upsert({slug,client_name:c.clientName,first_name:c.firstName,currency:c.currency,base_fee:c.baseFee,payment_link:c.paymentLink,provider:c.provider,deliverables:c.deliverables,docs:c.docs,history:c.history,current_month:c.currentMonth,banking_details:c.banking||{},pending_payments:c.pendingPayments||[]},{onConflict:"slug"});if(error){console.error(error);toast("Saved locally, but Supabase said: "+error.message);}else{toast("Saved! Client link: "+link);}}
+async function handleSaveClick(){if(!current().clientName||!current().clientName.trim()){toast("Add the Client Name first - before you Save.");const el=document.getElementById("clientName");if(el)el.focus();return;}const c=current();const slug=slugify(c.clientName);const link=`${location.origin}${location.pathname}?client=${slug}`;$("#linkBox").classList.remove("hidden");$("#linkText").textContent=link;$("#linkInput").value=link;$("#whatsappLink").href=`https://wa.me/?text=${encodeURIComponent(`Hi ${c.firstName}, here is your portal: ${link}`)}`;toast("Saved! Client link: "+link);if(!supabase){toast("Saved locally. Add your Supabase key to sync it.");return;}const{error}=await supabase.from("function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.remove("hidden");setTimeout(()=>el.classList.add("hidden"),3200);}
+async function handleSaveClick(){
+  await window.__supabaseReady;
+  if(!current().clientName||!current().clientName.trim()){toast("Add the Client Name first - before you Save.");const el=document.getElementById("clientName");if(el)el.focus();return;}
+  const c=current();const slug=slugify(c.clientName);const link=`${location.origin}${location.pathname}?client=${slug}`;
+  $("#linkBox").classList.remove("hidden");$("#linkText").textContent=link;$("#linkInput").value=link;$("#whatsappLink").href=`https://wa.me/?text=${encodeURIComponent(`Hi ${c.firstName}, here is your portal: ${link}`)}`;
+  toast("Saving to Supabase...");
+  if(!supabase){toast("Saved locally. Supabase still not connected — check your key.");return;}
+  const {error}=await supabase.from("portals").upsert({slug,client_name:c.clientName,first_name:c.firstName,currency:c.currency,base_fee:c.baseFee,payment_link:c.paymentLink,provider:c.provider,deliverables:c.deliverables,docs:c.docs,history:c.history,current_month:c.currentMonth,banking_details:c.banking||{},pending_payments:c.pendingPayments||[]},{onConflict:"slug"});
+  if(error){console.error(error);toast("Saved locally, but Supabase said: "+error.message);}
+  else{toast("Saved! Client link: "+link);}
+}
+async function loadPortalFromSupabase(slug){
+  await window.__supabaseReady;
+  if(!supabase)return null;
+  const {data,error}=await supabase.from("portals").select("*").eq("slug",slug).maybeSingle();
+  if(error||!data)return null;
+  return data;
+}
+function render(){").upsert({slug,client_name:c.clientName,first_name:c.firstName,currency:c.currency,base_fee:c.baseFee,payment_link:c.paymentLink,provider:c.provider,deliverables:c.deliverables,docs:c.docs,history:c.history,current_month:c.currentMonth,banking_details:c.banking||{},pending_payments:c.pendingPayments||[]},{onConflict:"slug"});if(error){console.error(error);toast("Saved locally, but Supabase said: "+error.message);}else{toast("Saved! Client link: "+link);}}
 async function loadPortalFromSupabase(slug){if(!supabase)return null;const{data,error}=await supabase.from("portals").select("*").eq("slug",slug).maybeSingle();if(error||!data)return null;return data;}
 function render(){
 const slugFromUrl=new URLSearchParams(location.search).get("client");const isClientLink=!!slugFromUrl;
