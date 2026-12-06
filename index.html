@@ -88,14 +88,61 @@
     </div>
   </header>
 
-  <!-- AGENCY LOCK - shown until passcode entered -->
-  <div id="agencyLock" class="card hidden" style="margin-top:20px">
-    <h2 style="margin:0">Agency Login</h2>
-    <p style="color:var(--charcoal-soft)">Enter your agency passcode to open Portal Creator. Clients never see this.</p>
-    <input id="passcodeInput" type="password" placeholder="Agency passcode" style="margin-top:12px" />
-    <button id="unlockBtn" type="button" class="btn dark" style="width:100%;margin-top:12px">Unlock Agency View</button>
-    <p id="passcodeError" style="display:none;color:#B00020;font-weight:800">Wrong passcode.</p>
+  <!-- ===== AGENCY LOGIN - PASTE THIS WHOLE BLOCK WHERE PASSCODE WAS ===== -->
+<div id="auth-box" style="max-width:420px;margin:40px auto;padding:24px;background:#FDF6EC;border-radius:16px;font-family:sans-serif;">
+  <div style="text-align:center;">
+    <h2 style="margin:0;">PROOF AKCHALLY</h2>
+    <p style="margin:8px 0 16px 0;">Agency Login</p>
   </div>
+  <label style="font-size:14px;">Your email</label>
+  <input id="auth-email" type="email" placeholder="thisistrinary@gmail.com" style="width:100%;padding:12px;margin:6px 0 12px 0;border-radius:8px;border:1px solid #ccc;box-sizing:border-box;" />
+  <label style="font-size:14px;">Password</label>
+  <input id="auth-password" type="password" placeholder="Choose a password" style="width:100%;padding:12px;margin:6px 0 12px 0;border-radius:8px;border:1px solid #ccc;box-sizing:border-box;" />
+  <button onclick="signUp()" style="width:100%;padding:14px;margin:6px 0;background:#22211C;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer;">Sign Up — New Agency</button>
+  <button onclick="logIn()" style="width:100%;padding:14px;margin:6px 0;background:#C2713A;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer;">Log In</button>
+  <button onclick="logOut()" style="width:100%;padding:12px;margin:6px 0;background:transparent;border:1px solid #22211C;border-radius:8px;cursor:pointer;">Log Out</button>
+  <p id="auth-msg" style="text-align:center;color:#C2713A;min-height:20px;"></p>
+  <p style="text-align:center;font-size:12px;color:#777;">Each agency only sees their own clients.<br>Clients do NOT log in here — they use their one link.</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "PASTE_YOUR_PROJECT_URL_HERE";
+  const SUPABASE_ANON_KEY = "sb_publishable_PZ__mkcF5ddkQ96es8uFvQ_8SL0mYPl";
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  async function signUp() {
+    const email = document.getElementById('auth-email').value;
+    const password = document.getElementById('auth-password').value;
+    if (!email || !password) { document.getElementById('auth-msg').innerText = "Please type email + password first."; return; }
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    document.getElementById('auth-msg').innerText = error ? error.message : "Done! Check your email to confirm, then click Log In.";
+  }
+  async function logIn() {
+    const email = document.getElementById('auth-email').value;
+    const password = document.getElementById('auth-password').value;
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) { document.getElementById('auth-msg').innerText = error.message; return; }
+    document.getElementById('auth-msg').innerText = "Logged in as " + email;
+    document.getElementById('auth-box').style.display = 'none';
+    const app = document.getElementById('app-dashboard');
+    if (app) app.style.display = 'block';
+  }
+  async function logOut() {
+    await supabase.auth.signOut();
+    document.getElementById('auth-box').style.display = 'block';
+    const app = document.getElementById('app-dashboard');
+    if (app) app.style.display = 'none';
+    document.getElementById('auth-msg').innerText = "Logged out.";
+  }
+  supabase.auth.getSession().then(({ data }) => {
+    if (data.session) {
+      document.getElementById('auth-msg').innerText = "Logged in as " + data.session.user.email;
+      document.getElementById('auth-box').style.display = 'none';
+      const app = document.getElementById('app-dashboard');
+      if (app) app.style.display = 'block';
+    }
+  });
+</script>
+<!-- ===== END AGENCY LOGIN ===== -->
 
   <!-- CLIENT SWITCHER -->
   <div class="client-tabs" id="clientTabs"></div>
