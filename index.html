@@ -140,6 +140,30 @@ async function loadPortalFromSupabase(slug){
   if(error||!data)return null;
   return data;
 }
+async function loadAllPortalsForAgency(){
+  await window.__supabaseReady;
+  if(!supabase) return;
+  const {data,error}=await supabase.from("portals").select("*").order("created_at",{ascending:false});
+  if(error||!data) { console.log("loadAll error",error); return; }
+  if(!data.length) return;
+  clients = data.map(d=>({
+    id: d.slug,
+    clientName: d.client_name,
+    firstName: d.first_name||d.client_name,
+    baseFee: Number(d.base_fee)||0,
+    currency: d.currency||"R",
+    paymentLink: d.payment_link||"",
+    provider: d.provider||"Stripe",
+    currentMonth: d.current_month||"December 2026",
+    deliverables: Array.isArray(d.deliverables)?d.deliverables:[],
+    docs: Array.isArray(d.docs)?d.docs:[],
+    history: Array.isArray(d.history)?d.history:[],
+    banking: d.banking_details||{},
+    pendingPayments: Array.isArray(d.pending_payments)?d.pending_payments:[]
+  }));
+  if(!activeId && clients.length) activeId = clients[0].id;
+  render();
+}
 function render(){
 const slugFromUrl=new URLSearchParams(location.search).get("client");const isClientLink=!!slugFromUrl;
 if(!isClientLink&&clients.length===0){clients.push({id:"new-1",clientName:"",firstName:"",baseFee:0,currency:"R",paymentLink:"",provider:"Stripe",currentMonth:"December 2026",deliverables:[],docs:[],history:[],pendingPayments:[]});activeId="new-1";view="agency";}
