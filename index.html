@@ -3,880 +3,203 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Proof Portal</title>
+<title>Proof Portal — Proof Akchally</title>
 <meta name="theme-color" content="#000000" />
-  <!-- OG / WhatsApp preview -->f
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Proof Portal — ABC Corp" />
-  <meta property="og:description" content="Your itemised cost breakdown and formal invoice are ready. No spreadsheets. No screenshots. Just a clear, fully finalised summary, securely saved and accessible anytime in the app." />
-  <meta property="og:url" content="https://app.akchally.com/" />
-  <meta property="og:image" content="https://app.akchally.com/ak-og.png" />
-  <meta property="og:image:width" content="512" />
-  <meta property="og:image:height" content="512" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Proof Portal — KAYLEE-JANE" />
-  <meta name="twitter:description" content="Your itemised cost breakdown and formal invoice are ready. No spreadsheets. No screenshots. Just a clear, fully finalised summary, securely saved and accessible anytime in the app." />
-  <meta name="twitter:image" content="https://app.akchally.com/icons/icon-512.png" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Proof Portal — Proof Akchally" />
+<meta property="og:description" content="Your itemised cost breakdown and formal invoice are ready. No spreadsheets. No screenshots. Just a clear, fully finalised summary, securely saved and accessible anytime." />
+<meta property="og:url" content="https://app.akchally.com/" />
+<meta property="og:image" content="https://app.akchally.com/ak-og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Proof Portal — Proof Akchally" />
+<meta name="twitter:description" content="Your itemised cost breakdown and formal invoice are ready. No spreadsheets. No screenshots." />
+<meta name="twitter:image" content="https://app.akchally.com/ak-og.png" />
 <link rel="manifest" href="manifest.json" />
 <style>
-:root{
-    --olive:#A8A78E; --tobacco:#22211C; --cream:#FDF6EC; --cream-2:#F1EBDD;
-    --orange:#22211C; --charcoal:#22211C; --charcoal-soft:#5B594F;
-    --line:#D8D2C0; --white:#FFFFFF;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--cream);color:var(--charcoal);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 16px 40px}
-  header{padding:12px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-  .logo{font-size:22px;font-weight:900;letter-spacing:-.02em}
-  .toggle{margin-left:auto;display:flex;background:var(--white);border:2px solid var(--charcoal);border-radius:999px;padding:4px}
-  .toggle button{min-height:48px;border:0;border-radius:999px;padding:0 20px;font-weight:800;cursor:pointer;background:transparent}
-  .toggle button.active{background:var(--charcoal);color:var(--cream)}
-  .toggle button.active.client{background:var(--olive);color:#fff}
-  .client-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-  .client-tabs button{min-height:48px;flex-shrink:0;border:2px solid var(--line);background:var(--white);border-radius:999px;padding:0 18px;font-weight:800;cursor:pointer}
-  .client-tabs button.active{background:var(--charcoal);color:var(--cream);border-color:var(--charcoal)}
-  .pill{display:inline-flex;gap:6px;align-items:center;background:var(--cream-2);border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--orange)}
-  h1{font-size:clamp(38px,7vw,64px);line-height:.95;letter-spacing:-.03em;margin:16px 0 8px}
-  .lead{font-size:17px;line-height:1.5;color:var(--charcoal-soft);max-width:720px}
-  .grid{display:grid;gap:20px;margin-top:24px}
-  @media(min-width:900px){.grid{grid-template-columns:1.15fr .85fr}}
-  .card{background:var(--white);border:2px solid var(--charcoal);border-radius:6px;padding:20px}
-  @media(min-width:600px){.card{padding:28px}}
-  .card.soft{border-color:var(--line);background:var(--cream-2)}
-  .fields{display:grid;gap:16px;margin-top:20px}
-  @media(min-width:600px){.fields{grid-template-columns:1fr 1fr}}
-  label{display:block}
-  label span{display:block;font-size:14px;font-weight:800;margin-bottom:8px}
-  input,select{width:100%;min-height:56px;border:2px solid var(--line);background:var(--cream);border-radius:4px;padding:0 16px;font-size:16px}
-  .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
-  .btn{min-height:56px;border-radius:4px;padding:0 20px;font-weight:800;cursor:pointer;border:2px solid var(--charcoal);background:#fff}
-  .btn.dark{background:var(--charcoal);color:var(--cream)}
-  .btn.orange{background:var(--orange);color:#fff;border-color:var(--orange)}
-  .btn.olive{background:var(--olive);color:#fff;border-color:var(--olive)}
-  .btn.flex1{flex:1}
-  .item{display:flex;align-items:center;gap:12px;background:var(--cream);border-radius:4px;padding:12px 16px;margin-top:8px}
-  .item b{flex:1;min-width:0;overflow-wrap:anywhere}
-  .icon-btn{min-height:44px;min-width:44px;border:0;background:transparent;color:var(--tobacco);cursor:pointer;font-size:18px}
-  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--charcoal);color:var(--cream);padding:14px 20px;border-radius:6px;font-weight:800;z-index:60;width:calc(100% - 2rem);max-width:520px;text-align:center}
-  .hidden{display:none !important}
-  .hero{border:2px solid var(--charcoal);border-radius:6px;overflow:hidden;margin-top:16px}
-  .hero-top{padding:28px 20px;color:#fff;background:#000}
-  .hero-top h1{margin:0}
-  .hero-bottom{background:var(--cream);padding:14px 20px;font-size:14px;font-weight:800}
-  .total-box{background:var(--charcoal);color:var(--cream);border-radius:6px;padding:20px;margin-top:20px}
-  .total-box .big{font-size:36px;font-weight:900}
-  .history{margin-top:24px}
-  .history-item{border:2px solid var(--line);border-radius:6px;overflow:hidden;margin-top:12px}
-  .history-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--cream);padding:16px 20px}
-  .history-head b{flex:1}
-  .badge{background:var(--olive);color:#fff;border-radius:999px;padding:8px 12px;font-size:14px;font-weight:800}
-  footer{margin-top:24px;background:var(--charcoal);color:var(--cream);border-radius:6px;padding:24px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+:root{--olive:#A8A78E;--tobacco:#C2713A;--cream:#FDF6EC;--cream-2:#F1EBDD;--orange:#C2713A;--charcoal:#22211C;--charcoal-soft:#5B594F;--line:#D8D2C0;--white:#FFFFFF}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--charcoal);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 40px}header{padding:12px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.logo{font-size:22px;font-weight:900;letter-spacing:-.02em}.toggle{margin-left:auto;display:flex;background:var(--white);border:2px solid var(--charcoal);border-radius:999px;padding:4px}
+.toggle button{min-height:48px;border:0;border-radius:999px;padding:0 20px;font-weight:800;cursor:pointer;background:transparent}.toggle button.active{background:var(--charcoal);color:var(--cream)}
+.toggle button.active.client{background:var(--olive);color:#fff}.client-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.client-tabs button{min-height:48px;flex-shrink:0;border:2px solid var(--line);background:var(--white);border-radius:999px;padding:0 18px;font-weight:800;cursor:pointer}.client-tabs button.active{background:var(--charcoal);color:var(--cream);border-color:var(--charcoal)}
+.pill{display:inline-flex;gap:6px;align-items:center;background:var(--cream-2);border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700}.dot{width:8px;height:8px;border-radius:50%;background:var(--orange)}
+h1{font-size:clamp(38px,7vw,64px);line-height:.95;letter-spacing:-.03em;margin:16px 0 8px}.lead{font-size:17px;line-height:1.5;color:var(--charcoal-soft);max-width:720px}
+.grid{display:grid;gap:20px;margin-top:24px}@media(min-width:900px){.grid{grid-template-columns:1.15fr .85fr}}
+.card{background:var(--white);border:2px solid var(--charcoal);border-radius:6px;padding:20px}@media(min-width:600px){.card{padding:28px}}
+.card.soft{border-color:var(--line);background:var(--cream-2)}.fields{display:grid;gap:16px;margin-top:20px}@media(min-width:600px){.fields{grid-template-columns:1fr 1fr}}
+label{display:block}label span{display:block;font-size:14px;font-weight:800;margin-bottom:8px}input,select{width:100%;min-height:56px;border:2px solid var(--line);background:var(--cream);border-radius:4px;padding:0 16px;font-size:16px}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.btn{min-height:56px;border-radius:4px;padding:0 20px;font-weight:800;cursor:pointer;border:2px solid var(--charcoal);background:#fff}
+.btn.dark{background:var(--charcoal);color:var(--cream)}.btn.orange{background:var(--orange);color:#fff;border-color:var(--orange)}.btn.olive{background:var(--olive);color:#fff;border-color:var(--olive)}.btn.flex1{flex:1}
+.item{display:flex;align-items:center;gap:12px;background:var(--cream);border-radius:4px;padding:12px 16px;margin-top:8px}.item b{flex:1;min-width:0;overflow-wrap:anywhere}
+.icon-btn{min-height:44px;min-width:44px;border:0;background:transparent;color:var(--tobacco);cursor:pointer;font-size:18px}.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--charcoal);color:var(--cream);padding:14px 20px;border-radius:6px;font-weight:800;z-index:60;width:calc(100% - 2rem);max-width:520px;text-align:center}
+.hidden{display:none !important}.hero{border:2px solid var(--charcoal);border-radius:6px;overflow:hidden;margin-top:16px}.hero-top{padding:28px 20px;color:#fff;background:#000}.hero-top h1{margin:0}.hero-bottom{background:var(--cream);padding:14px 20px;font-size:14px;font-weight:800}
+.total-box{background:var(--charcoal);color:var(--cream);border-radius:6px;padding:20px;margin-top:20px}.total-box .big{font-size:36px;font-weight:900}
+.history{margin-top:24px}.history-item{border:2px solid var(--line);border-radius:6px;overflow:hidden;margin-top:12px}.history-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--cream);padding:16px 20px}.history-head b{flex:1}.badge{background:var(--olive);color:#fff;border-radius:999px;padding:8px 12px;font-size:14px;font-weight:800}
+footer{margin-top:24px;background:var(--charcoal);color:var(--cream);border-radius:6px;padding:24px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
 </style>
 </head>
 <body>
 <div class="wrap">
+<header>
+<span class="logo" id="brandLabel">Proof Portal</span>
+<button id="installBtn" type="button" class="btn dark" style="display:inline-flex;min-height:48px">⬇ Install App</button>
+<div class="toggle" role="group" aria-label="Choose view"><button id="agencyBtn" type="button" class="active">Agency: Build</button><button id="clientBtn" type="button">Client: Preview</button></div>
+</header>
 
-  <!-- HEADER -->
-  <header>
-    <span class="logo" id="brandLabel">Proof Portal</span>
-    <button id="installBtn" type="button" class="btn dark" style="display:inline-flex;min-height:48px">⬇ Install App</button>
-    <div class="toggle" role="group" aria-label="Choose view">
-      <button id="agencyBtn" type="button">Agency View</button>
-      <button id="clientBtn" type="button" class="active client">Client View</button>
-    </div>
-  </header>
-
-    <main id="agencyView" class="hidden">
-    <h1>Portal Creator</h1>
-  <!-- ===== AGENCY LOGIN - PASTE THIS WHOLE BLOCK WHERE PASSCODE WAS ===== -->
-<div id="auth-box" style="max-width:420px;margin:40px auto;padding:24px;background:#FDF6EC;border-radius:16px;font-family:sans-serif;">
-  <div style="text-align:center;">
-    <h2 style="margin:0;">PROOF AKCHALLY</h2>
-    <p style="margin:8px 0 16px 0;">Agency Login</p>
-  </div>
-  <label style="font-size:14px;">Your email</label>
-  <input id="auth-email" type="email" placeholder="thisistrinary@gmail.com" style="width:100%;padding:12px;margin:6px 0 12px 0;border-radius:8px;border:1px solid #ccc;box-sizing:border-box;" />
-  <label style="font-size:14px;">Password</label>
-  <input id="auth-password" type="password" placeholder="Choose a password" style="width:100%;padding:12px;margin:6px 0 12px 0;border-radius:8px;border:1px solid #ccc;box-sizing:border-box;" />
-  <button onclick="signUp()" style="width:100%;padding:14px;margin:6px 0;background:#22211C;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer;">Sign Up — New Agency</button>
-  <button onclick="logIn()" style="width:100%;padding:14px;margin:6px 0;background:#C2713A;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer;">Log In</button>
-  <button onclick="logOut()" style="width:100%;padding:12px;margin:6px 0;background:transparent;border:1px solid #22211C;border-radius:8px;cursor:pointer;">Log Out</button>
-  <p id="auth-msg" style="text-align:center;color:#C2713A;min-height:20px;"></p>
-  <p style="text-align:center;font-size:12px;color:#777;">Each agency only sees their own clients.<br>Clients do NOT log in here — they use their one link.</p>
+<main id="agencyView">
+<h1>Portal Creator</h1>
+<div id="auth-box" style="max-width:420px;margin:20px auto;padding:24px;background:#FDF6EC;border-radius:16px;">
+<div style="text-align:center"><h2 style="margin:0">PROOF AKCHALLY</h2><p style="margin:8px 0 16px">Agency Login</p></div>
+<label style="font-size:14px">Your email</label>
+<input id="auth-email" type="email" placeholder="you@youragency.com" style="width:100%;padding:12px;margin:6px 0 12px;border-radius:8px;border:1px solid #ccc" />
+<label style="font-size:14px">Password</label>
+<input id="auth-password" type="password" placeholder="Choose a password" style="width:100%;padding:12px;margin:6px 0 12px;border-radius:8px;border:1px solid #ccc" />
+<button onclick="signUp()" style="width:100%;padding:14px;margin:6px 0;background:#22211C;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer">Sign Up — New Agency</button>
+<button onclick="logIn()" style="width:100%;padding:14px;margin:6px 0;background:#C2713A;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer">Log In</button>
+<button onclick="logOut()" style="width:100%;padding:12px;margin:6px 0;background:transparent;border:1px solid #22211C;border-radius:8px;cursor:pointer">Log Out</button>
+<p id="auth-msg" style="text-align:center;color:#C2713A;min-height:20px"></p>
+<p style="text-align:center;font-size:12px;color:#777">Each agency only sees their own clients.<br>Clients do NOT log in here — they use their one link.</p>
 </div>
-<script>
-  async function signUp() {
-    const msg = document.getElementById('auth-msg');
-    msg.innerText = "Creating account...";
-    const email = document.getElementById('auth-email').value.trim();
-    const password = document.getElementById('auth-password').value;
-    if (!email || !password) { msg.innerText = "Add email + password first."; return; }
-    await window.__supabaseReady;
-    if (!supabase) { msg.innerText = "Supabase not connected yet, try again in 2 seconds."; return; }
-    const { data, error } = await supabase.auth.signUp({ email, password });
-    if (error) { msg.innerText = error.message; return; }
-    msg.innerText = "Done! Check your email (and Spam) for the confirm link, then click Log In.";
-  }
+<div class="client-tabs" id="clientTabs"></div>
+<p style="margin:10px 0 0"><span class="pill"><span class="dot"></span> Local preview — changes stay in this session</span> <span class="pill">Same link forever</span></p>
+<div style="position:relative;margin-top:16px"><label><span style="display:block;font-size:14px;font-weight:800;margin-bottom:8px">Find client to invoice — type their name</span><input id="clientSearch" placeholder="Type client name…" autocomplete="off" style="width:100%" /></label><div id="clientSearchResults" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:20;background:#fff;border:2px solid var(--charcoal);border-radius:4px;overflow:hidden;margin-top:6px;max-height:280px;overflow-y:auto"></div></div>
+<p class="lead">Build <span data-client-name></span>’s portal. Every change below updates the client preview instantly.</p>
+<div class="grid"><section class="card"><h2 style="font-size:24px;margin:0">Client details</h2>
+<div class="fields">
+<label><span>Client Name</span><input id="clientName" /></label><label><span>First Name</span><input id="firstName" /></label>
+<label><span>Base Fee</span><input id="baseFee" type="number" min="0" /></label>
+<label><span>Currency</span><select id="currency"><option value="R">R — Rand</option><option value="$">$ — Dollar</option><option value="£">£ — Pound</option><option value="€">€ — Euro</option></select></label>
+<label><span>Provider</span><select id="provider"><option>Stripe</option><option>iKhokha</option><option>PayPal</option></select></label>
+<label style="grid-column:1/-1"><span>Payment Link</span><input id="paymentLink" placeholder="https://… — leave blank if client pays by bank transfer" /></label>
+<div style="grid-column:1/-1;border:2px dashed var(--line);border-radius:4px;padding:16px"><p style="margin:0;font-weight:900">Banking Details — shown to client if no Payment Link</p><div style="display:grid;gap:12px;margin-top:12px">
+<label><span>Bank Name</span><input id="bankName" placeholder="e.g. Your Bank" /></label><label><span>Account Name</span><input id="accountName" placeholder="e.g. Agency Ltd" /></label>
+<label><span>Account Number</span><input id="accountNumber" placeholder="e.g. 12345678" /></label><label><span>Sort Code / Branch Code</span><input id="sortCode" placeholder="e.g. 20-00-00 / 221426" /></label>
+<label><span>Payment Reference</span><input id="paymentRef" placeholder="e.g. Client Name - Month Year" /></label></div></div></div>
+<div style="margin-top:28px;border-top:2px dashed var(--line);padding-top:24px"><h3 style="font-size:20px;margin:0">Add Item</h3><div style="display:grid;gap:12px;margin-top:16px">
+<input id="itemName" placeholder="Item name, e.g. Reel" /><input id="itemPrice" placeholder="Price" type="number" min="0" />
+<select id="itemMonth"><option>November 2026</option><option selected>December 2026</option><option>January 2027</option></select>
+<button class="btn dark" id="addItemBtn" type="button">+ Add</button></div><div id="agencyItems"></div></div>
+<div style="margin-top:28px;border-top:2px dashed var(--line);padding-top:24px"><h3 style="font-size:20px;margin:0">Upload Scan</h3><p style="font-size:14px;color:var(--charcoal-soft)">Choose a file — it becomes a View button for the client.</p>
+<input id="fileInput" type="file" accept="image/*,.pdf" class="hidden" />
+<button class="btn" id="chooseFileBtn" type="button" onclick="document.getElementById('fileInput').click()" style="width:100%;border-style:dashed;border-color:var(--tobacco);color:var(--tobacco)">Choose file to upload</button><div id="agencyDocs"></div></div>
+<div id="popInbox" style="margin-top:28px;border-top:2px dashed var(--line);padding-top:24px"><h3 style="font-size:20px;margin:0">POP — Awaiting Verification</h3><p style="font-size:14px;color:var(--charcoal-soft)">Client uploads POP. You check your bank, then Confirm Paid. Only confirmed payments move to History.</p><div id="popInboxList"></div></div>
+<div class="row"><button class="btn flex1" id="savePortalBtn" type="button">Save Portal</button><button class="btn orange flex1" id="saveLinkBtn" type="button">Save &amp; Generate Link</button><button class="btn olive flex1" id="addClientBtn" type="button">Add New Client</button></div>
+<div id="linkBox" class="hidden" style="margin-top:20px;background:var(--charcoal);color:var(--cream);border-radius:6px;padding:20px"><p style="margin:0;font-weight:800">🔗 Your client link:</p><p id="linkText" style="font-size:18px;font-weight:800;overflow-wrap:anywhere"></p><input id="linkInput" style="background:transparent;color:var(--cream);border-color:rgba(255,255,255,.3)" /><div class="row"><button class="btn flex1" id="copyLinkBtn" type="button">Copy Link</button><a class="btn flex1" id="whatsappLink" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--olive);color:#fff;border-color:var(--olive)">Send via WhatsApp</a></div></div>
+<p style="text-align:center;font-size:14px;font-weight:700">Same link forever — new invoices add to history. Check the link ends with your client name, e.g. ?client=client-name - not ?client=client.</p>
+</section>
+<aside class="card soft" style="height:fit-content"><p style="font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:0">Live client preview</p><p style="font-size:30px;font-weight:900;line-height:1.1;margin:12px 0 4px"><span data-client-name></span> Portal</p><p>Hi <span data-first-name></span>, here’s your <span data-current-month></span>.</p><div style="background:#fff;border-radius:6px;padding:16px;margin-top:20px"><p style="font-weight:800;margin:0"><span data-current-month></span> — Total Due</p><p class="big" style="font-size:36px;font-weight:900;margin:6px 0" data-total></p><p style="margin:0;font-size:14px">Base <span data-base></span> + Approved <span data-approved-total></span></p></div><button class="btn dark" id="openClientBtn" type="button" style="width:100%;margin-top:20px">Preview What Client Sees →</button></aside>
+</div></main>
 
-  async function logIn() {
-    const msg = document.getElementById('auth-msg');
-    const email = document.getElementById('auth-email').value.trim();
-    const password = document.getElementById('auth-password').value;
-    await window.__supabaseReady;
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) { msg.innerText = error.message; return; }
-    msg.innerText = "Logged in as " + email;
-  }
+<div id="clientDownloadBanner" style="display:none;background:#000;color:#fff;border-radius:6px;padding:16px 18px;margin-top:16px;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><p style="margin:0;font-size:18px;font-weight:900">⬇ Download the Proof Portal app</p><p style="margin:4px 0 0;font-size:14px;opacity:.9">Save this portal to your home screen so you always have your link, invoices &amp; history in one tap.</p><p id="clientInstallHint" style="display:none;margin:8px 0 0;font-size:14px;background:rgba(255,255,255,.15);padding:8px 12px;border-radius:999px">On iPhone: tap Share ↗ → Add to Home Screen</p></div><button id="installBtnClientTop" type="button" class="btn" style="background:#fff;color:#000;border-color:#fff;min-height:52px;font-size:16px">⬇ Install App</button></div>
 
-  async function logOut() {
-    await window.__supabaseReady;
-    if (supabase) await supabase.auth.signOut();
-    document.getElementById('auth-msg').innerText = "Logged out.";
-  }
-</script>
-    const email = document.getElementById('auth-email').value;
-    const password = document.getElementById('auth-password').value;
-    if (!email || !password) { document.getElementById('auth-msg').innerText = "Please type email + password first."; return; }
-    const { data, error } = await supabase.auth.signUp({ email, password });
-    document.getElementById('auth-msg').innerText = error ? error.message : "Done! Check your email to confirm, then click Log In.";
-  }
-  async function logIn() {
-    const email = document.getElementById('auth-email').value;
-    const password = document.getElementById('auth-password').value;
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) { document.getElementById('auth-msg').innerText = error.message; return; }
-    document.getElementById('auth-msg').innerText = "Logged in as " + email;
-    document.getElementById('auth-box').style.display = 'none';
-    const app = document.getElementById('app-dashboard');
-    if (app) app.style.display = 'block';
-  }
-  async function logOut() {
-    await supabase.auth.signOut();
-    document.getElementById('auth-box').style.display = 'block';
-    const app = document.getElementById('app-dashboard');
-    if (app) app.style.display = 'none';
-    document.getElementById('auth-msg').innerText = "Logged out.";
-  }
-  supabase.auth.getSession().then(({ data }) => {
-    if (data.session) {
-      document.getElementById('auth-msg').innerText = "Logged in as " + data.session.user.email;
-      document.getElementById('auth-box').style.display = 'none';
-      const app = document.getElementById('app-dashboard');
-      if (app) app.style.display = 'block';
-    }
-  });
-</script>
-<!-- ===== END AGENCY LOGIN ===== -->
-
-  <!-- CLIENT SWITCHER -->
-  <div class="client-tabs" id="clientTabs"></div>
-  <p style="margin:10px 0 0"><span class="pill"><span class="dot"></span> Local preview — changes stay in this session</span> <span class="pill">Same link forever</span></p>
-
-  <!-- ================= AGENCY VIEW ================= -->
-
-    <!-- CLIENT SEARCH - type to find client to invoice -->
-    <div style="position:relative;margin-top:16px">
-      <label><span style="display:block;font-size:14px;font-weight:800;margin-bottom:8px">Find client to invoice — type their name</span>
-      <input id="clientSearch" placeholder="Type client name…" autocomplete="off" style="width:100%" />
-      </label>
-      <div id="clientSearchResults" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:20;background:#fff;border:2px solid var(--charcoal);border-radius:4px;overflow:hidden;margin-top:6px;max-height:280px;overflow-y:auto"></div>
-    </div>
-    <p class="lead">Build <span data-client-name></span>’s portal. Every change below updates the client preview instantly.</p>
-
-    <div class="grid">
-      <section class="card">
-        <h2 style="font-size:24px;margin:0">Client details</h2>
-
-        <div class="fields">
-          <label><span>Client Name</span><input id="clientName" /></label>
-          <label><span>First Name</span><input id="firstName" /></label>
-          <label><span>Base Fee</span><input id="baseFee" type="number" min="0" /></label>
-          <label><span>Currency</span>
-          <select id="currency"><option value="R">R — Rand</option><option value="$">$ — Dollar</option><option value="£">£ — Pound</option><option value="€">€ — Euro</option></select>
-          </label>
-          <label><span>Provider</span>
-            <select id="provider"><option>Stripe</option><option>iKhokha</option><option>PayPal</option></select>
-          </label>
-          <label style="grid-column:1/-1"><span>Payment Link</span><input id="paymentLink" placeholder="https://… — leave blank if client pays by bank transfer" /></label>
-          <div style="grid-column:1/-1;border:2px dashed var(--line);border-radius:4px;padding:16px">
-            <p style="margin:0;font-weight:900">Banking Details — shown to client if no Payment Link</p>
-            <div style="display:grid;gap:12px;margin-top:12px">
-              <label><span>Bank Name</span><input id="bankName" placeholder="e.g. Your Bank" /></label>
-              <label><span>Account Name</span><input id="accountName" placeholder="e.g. Agency Ltd" /></label>
-              <label><span>Account Number</span><input id="accountNumber" placeholder="e.g. 12345678" /></label>
-              <label><span>Sort Code / Branch Code</span><input id="sortCode" placeholder="e.g. 20-00-00 / 221426" /></label>
-              <label><span>Payment Reference</span><input id="paymentRef" placeholder="e.g. Client Name - Month Year" /></label>
-            </div>
-          </div>
-        </div>
-
-        <div style="margin-top:28px;border-top:2px dashed var(--line);padding-top:24px">
-          <h3 style="font-size:20px;margin:0">Add Item</h3>
-          <div style="display:grid;gap:12px;margin-top:16px">
-            <input id="itemName" placeholder="Item name, e.g. Reel" />
-            <input id="itemPrice" placeholder="Price" type="number" min="0" />
-            <select id="itemMonth"><option>November 2026</option><option selected>December 2026</option><option>January 2027</option></select>
-            <button class="btn dark" id="addItemBtn" type="button">+ Add</button>
-          </div>
-          <div id="agencyItems"></div>
-        </div>
-
-        <div style="margin-top:28px;border-top:2px dashed var(--line);padding-top:24px">
-          <h3 style="font-size:20px;margin:0">Upload Scan</h3>
-          <p style="font-size:14px;color:var(--charcoal-soft)">Choose a file — it becomes a View button for the client.</p>
-          <input id="fileInput" type="file" accept="image/*,.pdf" class="hidden" />
-          <button class="btn" id="chooseFileBtn" type="button" style="width:100%;border-style:dashed;border-color:var(--tobacco);color:var(--tobacco)">Choose file to upload</button>
-          <div id="agencyDocs"></div>
-        </div>
-
-        <div class="row" style="background:#000;color:#fff;border-radius:6px;padding:16px">
-          <div style="flex:1;min-width:220px">
-            <p style="margin:0;font-size:17px;font-weight:900">⬇ Install Proof Portal on your phone</p>
-            <p style="margin:4px 0 0;font-size:14px;opacity:.9">Install once, then manage all your clients from your home screen.</p>
-          </div>
-          <button class="btn" id="installBtnAgency" type="button" style="background:#fff;color:#000;border-color:#fff;min-height:52px">⬇ Install App</button>
-        </div>
-
-        <div id="popInbox" style="margin-top:28px;border-top:2px dashed var(--line);padding-top:24px">
-          <h3 style="font-size:20px;margin:0">POP — Awaiting Verification</h3>
-          <p style="font-size:14px;color:var(--charcoal-soft)">Client uploads POP. You check your bank, then Confirm Paid. Only confirmed payments move to History.</p>
-          <div id="popInboxList"></div>
-        </div>
-        <div class="row">
-          <button class="btn flex1" id="savePortalBtn" type="button">Save Portal</button>
-          <button class="btn orange flex1" id="saveLinkBtn" type="button">Save &amp; Generate Link</button>
-          <button class="btn olive flex1" id="addClientBtn" type="button">Add New Client</button>
-        </div>
-
-        <div id="linkBox" class="hidden" style="margin-top:20px;background:var(--charcoal);color:var(--cream);border-radius:6px;padding:20px">
-          <p style="margin:0;font-weight:800">🔗 Your client link:</p>
-          <p id="linkText" style="font-size:18px;font-weight:800;overflow-wrap:anywhere"></p>
-          <input id="linkInput" style="background:transparent;color:var(--cream);border-color:rgba(255,255,255,.3)" />
-          <div class="row">
-            <button class="btn flex1" id="copyLinkBtn" type="button">Copy Link</button>
-            <a class="btn flex1" id="whatsappLink" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--olive);color:#fff;border-color:var(--olive)">Send via WhatsApp</a>
-          </div>
-        </div>
-        <p style="text-align:center;font-size:14px;font-weight:700">Same link forever — new invoices add to history. Check the link ends with your client name, e.g. ?client=client-name - not ?client=client.</p>
-      </section>
-
-      <aside class="card soft" style="height:fit-content">
-        <p style="font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:0">Live client preview</p>
-        <p style="font-size:30px;font-weight:900;line-height:1.1;margin:12px 0 4px"><span data-client-name></span> Portal</p>
-        <p>Hi <span data-first-name></span>, here’s your <span data-current-month></span>.</p>
-        <div style="background:#fff;border-radius:6px;padding:16px;margin-top:20px">
-          <p style="font-weight:800;margin:0"><span data-current-month></span> — Total Due</p>
-          <p class="big" style="font-size:36px;font-weight:900;margin:6px 0" data-total></p>
-          <p style="margin:0;font-size:14px">Base <span data-base></span> + Approved <span data-approved-total></span></p>
-        </div>
-        <button class="btn dark" id="openClientBtn" type="button" style="width:100%;margin-top:20px">Open Client View →</button>
-      </aside>
-    </div>
-  </main>
-
-  <!-- CLIENT DOWNLOAD BANNER - first thing client sees -->
-  <div id="clientDownloadBanner" style="display:none;background:#000;color:#fff;border-radius:6px;padding:16px 18px;margin-top:16px;align-items:center;gap:12px;flex-wrap:wrap">
-    <div style="flex:1;min-width:220px">
-      <p style="margin:0;font-size:18px;font-weight:900">⬇ Download the Proof Portal app</p>
-      <p style="margin:4px 0 0;font-size:14px;opacity:.9">Save this portal to your home screen so you always have your link, invoices & history in one tap.</p>
-      <p id="clientInstallHint" style="display:none;margin:8px 0 0;font-size:14px;background:rgba(255,255,255,.15);padding:8px 12px;border-radius:999px">On iPhone: tap Share <span style="font-size:16px">↗</span> → Add to Home Screen</p>
-    </div>
-    <button id="installBtnClientTop" type="button" class="btn" style="background:#fff;color:#000;border-color:#fff;min-height:52px;font-size:16px">⬇ Install App</button>
-  </div>
-
-  <!-- ================= CLIENT VIEW ================= -->
-  <main id="clientView"><div class="hero">
-      <div class="hero-top" id="heroTop">
-        <h1><span data-client-name></span> Portal</h1>
-        <p style="font-size:clamp(19px,3.5vw,28px);font-weight:600">Hi <span data-first-name></span>, here’s your <span data-current-month></span>.</p>
-        <p style="display:inline-flex;gap:8px;background:rgba(0,0,0,.2);padding:8px 12px;border-radius:999px;font-size:14px;font-weight:700">🔒 <span data-client-link></span></p>
-      </div>
-      <div class="hero-bottom">Same link forever — new invoices add to history. Check the link ends with your client name, e.g. ?client=client-name - not ?client=client.</div>
-    </div>
-
-    <div class="grid">
-      <section class="card">
-        <h2 style="font-size:24px;margin:0">Documents</h2>
-        <div id="clientDocs"></div>
-        <div style="margin-top:20px;background:var(--cream-2);border-radius:6px;padding:16px;font-size:14px;line-height:1.6"><strong>What happens next?</strong><br />Approve what you’re happy with. Your total updates instantly, then pay in one tap.</div>
-      </section>
-
-      <section class="card">
-        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h2 style="font-size:24px;margin:0">Current Month</h2><span class="pill" data-current-month></span></div>
-        <div id="clientItems"></div>
-        <div class="total-box">
-          <div style="display:flex;justify-content:space-between;font-size:14px"><span>Base</span><span data-base></span></div>
-          <div style="display:flex;justify-content:space-between;font-size:14px;margin-top:8px"><span>Approved</span><span data-approved-total></span></div>
-          <div style="display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.2);padding-top:12px;margin-top:12px"><span style="font-weight:800">Total Due</span><span class="big" data-total></span></div>
-          <p style="font-size:14px;opacity:.8;margin:8px 0 0" data-total-line></p>
-        </div>
-        <div style="display:grid;gap:12px;margin-top:16px">
-          <a class="btn orange" id="payBtn" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:60px">Pay Now</a>
-          <div id="bankingBox" class="hidden" style="background:#fff;border:2px solid var(--charcoal);border-radius:6px;padding:18px">
-            <p style="margin:0;font-size:18px;font-weight:900">Pay by Bank Transfer</p>
-            <p style="margin:6px 0 0;font-size:14px;color:var(--charcoal-soft)">No payment link for this client — use these details instead. Use the reference so we can match your payment.</p>
-            <div id="bankingDetails" style="margin-top:12px;font-size:15px;line-height:1.8"></div>
-            <button id="copyBankingBtn" type="button" class="btn dark" style="width:100%;margin-top:12px">Copy Banking Details</button>
-          </div>
-          <div id="pendingBox" class="hidden" style="background:#F1EBDD;border:2px solid #A8A78E;border-radius:6px;padding:16px">
-            <p style="margin:0;font-weight:900">⏳ Payment Awaiting Verification</p>
-            <p id="pendingText" style="margin:6px 0 0;font-size:14px"></p>
-          </div>
-          <button class="btn" id="paidBtn" type="button" style="min-height:60px;border-color:var(--olive);color:var(--olive)">I’ve Paid — Upload POP</button>
-          <input id="popInput" type="file" accept="image/*,.pdf" class="hidden" />
-          <p style="margin:0;font-size:13px;color:var(--charcoal-soft);text-align:center">You must upload Proof of Payment. Your agency confirms it before it moves to History.</p>
-        </div>
-      </section>
-    </div>
-
-    <section class="card history">
-      <h2 style="font-size:clamp(28px,5vw,42px);font-weight:900;margin:0;line-height:1">History — Same Link, Every Month</h2>
-      <p style="color:var(--charcoal-soft)">Paid history so far: <strong data-history-total></strong> across <span data-history-count></span> months.</p>
-      <div id="historyList"></div>
-    </section>
-
-    <footer>
-  <p style="font-size:20px;font-weight:900;margin:0">One link, full history</p>
-  <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:16px;font-size:14px">
-    <a href="terms.html" style="color:inherit;text-decoration:underline">Terms</a>
-    <a href="terms.html#privacy" style="color:inherit;text-decoration:underline">Privacy</a>
-    <a href="terms.html#cancel" style="color:inherit;text-decoration:underline">Cancel / Refund</a>
-    <a href="mailto:hello@akchally.com" style="color:inherit;text-decoration:underline">hello@akchally.com</a>
-  </div>
-  <p style="font-size:12px;opacity:.7;margin:12px 0 0">© 2026 Proof Akchally. Actually, it's already there.</p>
-  <label style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.1);padding:12px 16px;border-radius:999px;font-size:14px;font-weight:800;cursor:pointer;margin-top:16px"><input id="hideBranding" type="checkbox" style="width:20px;height:20px;min-height:0" /> Hide Branding</label>
-</footer>
-<p id="brandingLine" style="text-align:center;font-size:12px;color:var(--charcoal-soft)">Proof Portal • <span data-client-link></span></p>
-  </main>
+<main id="clientView" class="hidden"><div class="hero"><div class="hero-top" id="heroTop"><h1><span data-client-name></span> Portal</h1><p style="font-size:clamp(19px,3.5vw,28px);font-weight:600">Hi <span data-first-name></span>, here’s your <span data-current-month></span>.</p><p style="display:inline-flex;gap:8px;background:rgba(0,0,0,.2);padding:8px 12px;border-radius:999px;font-size:14px;font-weight:700">🔒 <span data-client-link></span></p></div><div class="hero-bottom">Same link forever — new invoices add to history. Check the link ends with your client name, e.g. ?client=client-name - not ?client=client.</div></div>
+<div class="grid"><section class="card"><h2 style="font-size:24px;margin:0">Documents</h2><div id="clientDocs"></div><div style="margin-top:20px;background:var(--cream-2);border-radius:6px;padding:16px;font-size:14px;line-height:1.6"><strong>What happens next?</strong><br />Approve what you’re happy with. Your total updates instantly, then pay in one tap.</div></section>
+<section class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h2 style="font-size:24px;margin:0">Current Month</h2><span class="pill" data-current-month></span></div><div id="clientItems"></div><div class="total-box"><div style="display:flex;justify-content:space-between;font-size:14px"><span>Base</span><span data-base></span></div><div style="display:flex;justify-content:space-between;font-size:14px;margin-top:8px"><span>Approved</span><span data-approved-total></span></div><div style="display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.2);padding-top:12px;margin-top:12px"><span style="font-weight:800">Total Due</span><span class="big" data-total></span></div><p style="font-size:14px;opacity:.8;margin:8px 0 0" data-total-line></p></div>
+<div style="display:grid;gap:12px;margin-top:16px"><a class="btn orange" id="payBtn" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:60px">Pay Now</a><div id="bankingBox" class="hidden" style="background:#fff;border:2px solid var(--charcoal);border-radius:6px;padding:18px"><p style="margin:0;font-size:18px;font-weight:900">Pay by Bank Transfer</p><p style="margin:6px 0 0;font-size:14px;color:var(--charcoal-soft)">No payment link for this client — use these details instead. Use the reference so we can match your payment.</p><div id="bankingDetails" style="margin-top:12px;font-size:15px;line-height:1.8"></div><button id="copyBankingBtn" type="button" class="btn dark" style="width:100%;margin-top:12px">Copy Banking Details</button></div>
+<div id="pendingBox" class="hidden" style="background:#F1EBDD;border:2px solid #A8A78E;border-radius:6px;padding:16px"><p style="margin:0;font-weight:900">⏳ Payment Awaiting Verification</p><p id="pendingText" style="margin:6px 0 0;font-size:14px"></p></div>
+<button class="btn" id="paidBtn" type="button" style="min-height:60px;border-color:var(--olive);color:var(--olive)">I’ve Paid — Upload POP</button><input id="popInput" type="file" accept="image/*,.pdf" class="hidden" /><p style="margin:0;font-size:13px;color:var(--charcoal-soft);text-align:center">You must upload Proof of Payment. Your agency confirms it before it moves to History.</p></div></section></div>
+<section class="card history"><h2 style="font-size:clamp(28px,5vw,42px);font-weight:900;margin:0;line-height:1">History — Same Link, Every Month</h2><p style="color:var(--charcoal-soft)">Paid history so far: <strong data-history-total></strong> across <span data-history-count></span> months.</p><div id="historyList"></div></section>
+<footer><p style="font-size:20px;font-weight:900;margin:0">One link, full history</p><div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:16px;font-size:14px"><a href="terms.html" style="color:inherit;text-decoration:underline">Terms</a><a href="terms.html#privacy" style="color:inherit;text-decoration:underline">Privacy</a><a href="terms.html#cancel" style="color:inherit;text-decoration:underline">Cancel / Refund</a><a href="mailto:hello@akchally.com" style="color:inherit;text-decoration:underline">hello@akchally.com</a></div><p style="font-size:12px;opacity:.7;margin:12px 0 0">© 2026 Proof Akchally. Actually, it&apos;s already there.</p><label style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.1);padding:12px 16px;border-radius:999px;font-size:14px;font-weight:800;cursor:pointer;margin-top:16px"><input id="hideBranding" type="checkbox" style="width:20px;height:20px;min-height:0" /> Hide Branding</label></footer>
+<p id="brandingLine" style="text-align:center;font-size:12px;color:var(--charcoal-soft)">Proof Portal • <span data-client-link></span></p></main>
 </div>
-
 <div id="toast" class="toast hidden" role="status"></div>
 
-<!-- ================= SUPABASE — PASTE YOUR OWN KEY LOCALLY ================= -->
 <script>
-  // Supabase is optional. App works without it.
-  let supabase = null;
-  const AGENCY_PASSCODE = "itsproof26akchally2026#"; // <-- CHANGE THIS to your own passcode before selling
-  let agencyUnlocked = sessionStorage.getItem("pp_agency") === "1";
-  window.__supabaseReady = (async () => { try { const m = await import("https://esm.sh/@supabase/supabase-js@2"); supabase = m.createClient("https://ffjlnzvmzmsafzfbhcwh.supabase.co", "sb_publishable_PZ__mkcF5ddkQ96es8uFvQ_8SL0mYPl"); } catch(e){ console.warn("Supabase offline, using local mode", e); } })();
-
-  // 3. Helpers
-  const uid = () => Math.random().toString(36).slice(2, 9);
-  const slugify = (s) => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "client";
-  const colourFor = (layout) => "#000000"; // B&W locked - layout colour no longer overwrites hero
-  const money = (c) => c === "£" ? "£" : c === "€" ? "€" : c === "R" ? "R" : "$";
-  const $ = (sel) => document.querySelector(sel);
-  const $$ = (sel) => document.querySelectorAll(sel);
-
-  // 4. PRODUCTION: starts empty. Agency adds real clients. No demo data.
-  let clients = [];
-  let activeId = null;
-
-  let view = "client";
-  let hideBranding = false;
-  let openHistory = {};
-  let openDoc = null;
-
-  const current = () => clients.find(c => c.id === activeId) ?? clients[0] ?? { clientName:"", firstName:"", baseFee:0, currency:"£", layout:"Olive", paymentLink:"", provider:"Stripe", currentMonth:"December 2026", deliverables:[], docs:[], history:[], pendingPayments:[] };
-  const clientLink = () => `${location.origin}${location.pathname}?client=${slugify(current().clientName)}`; // REAL link - your GitHub Pages URL + ?client=slug
-  const approvedTotal = () => current().deliverables.filter(d => d.month === current().currentMonth && d.approved).reduce((s,d) => s + d.price, 0);
-  const totalDue = () => current().baseFee + approvedTotal();
-
-  function toast(msg){
-    const el = $("#toast");
-    el.textContent = msg;
-    el.classList.remove("hidden");
-    setTimeout(() => el.classList.add("hidden"), 3200);
-  }
-
-  // 5. SAVE — this is the button wiring
-  async function handleSaveClick(){
-    // FIX: never save with empty name - that creates ?client=client
-    if(!current().clientName || !current().clientName.trim()){
-      toast("Add the Client Name first - before you Save.");
-      // Jump back to the name field
-      const el = document.getElementById("clientName"); if(el) el.focus();
-      return;
-    }
-    const c = current();
-    const slug = slugify(c.clientName);
-    const link = `${location.origin}${location.pathname}?client=${slug}`; // REAL link - do not use portalfactory.com, it does not exist
-
-    // Show the link right away
-    $("#linkBox").classList.remove("hidden");
-    $("#linkText").textContent = link;
-    $("#linkInput").value = link;
-    $("#whatsappLink").href = `https://wa.me/?text=${encodeURIComponent(`Hi ${c.firstName}, here is your portal: ${link}`)}`;
-    toast("Saved! Client link: " + link);
-
-    // Save to Supabase — portals table (skip if offline)
-    // FIX 1: save EVERYTHING - header + deliverables + docs + history
-    if(!supabase){ toast("Saved locally. Add your Supabase key to sync it."); return; }
-    const { error } = await supabase
-      .from("portals")
-      .upsert({ slug, client_name: c.clientName, first_name: c.firstName, currency: c.currency, base_fee: c.baseFee, layout: c.layout, payment_link: c.paymentLink, provider: c.provider, deliverables: c.deliverables, docs: c.docs, history: c.history, current_month: c.currentMonth, banking_details: c.banking || {}, pending_payments: c.pendingPayments || [] }, { onConflict: "slug" });
-
-    if(error){
-      console.error(error);
-      toast("Saved locally, but Supabase said: " + error.message);
-    } else {
-      toast("Saved! Client link: " + link);
-    }
-  }
-
-  // 6. Load a portal from Supabase by slug (for the live client link)
-  async function loadPortalFromSupabase(slug){
-    if(!supabase) return null;
-    const { data, error } = await supabase.from("portals").select("*").eq("slug", slug).maybeSingle();
-    if(error || !data) return null;
-    return data;
-  }
-
-  // 7. Render — one function, everything updates
-  function render(){
-    // Lock: agency view requires passcode, client links never show lock
-    const lockEl = document.getElementById("agencyLock");
-    if(!isClientLink && !agencyUnlocked){
-      if(lockEl) lockEl.classList.remove("hidden");
-      document.getElementById("agencyView").classList.add("hidden");
-      document.getElementById("clientView").classList.add("hidden");
-      const tog = document.querySelector(".toggle"); if(tog) tog.style.display = "none";
-      return;
-    }
-    if(lockEl) lockEl.classList.add("hidden");
-    const b2 = document.getElementById("clientDownloadBanner"); if(b2) b2.style.display = isClientLink ? "flex" : "none";
-    // Empty state: no clients yet
-    if(!isClientLink && clients.length === 0){
-      document.getElementById("agencyView").classList.remove("hidden");
-      document.getElementById("clientView").classList.add("hidden");
-      // Show empty agency creator with a blank client ready to fill
-      clients.push({ id:"new-1", clientName:"", firstName:"", baseFee:0, currency:"£", layout:"Olive", paymentLink:"", provider:"Stripe", currentMonth:"December 2026", deliverables:[], docs:[], history:[], pendingPayments:[] });
-      activeId = "new-1"; view = "agency";
-    }
-
-    const c = current();
-    const cur = money(c.currency);
-
-    // View toggle
-    if(isClientLink){ $("#agencyView").classList.add("hidden"); $("#clientView").classList.remove("hidden"); } else { $("#agencyView").classList.toggle("hidden", view !== "agency"); $("#clientView").classList.toggle("hidden", view !== "client"); }
-    $("#agencyBtn").classList.toggle("active", view === "agency");
-    $("#clientBtn").classList.toggle("active", view === "client");
-    $("#brandLabel").textContent = hideBranding ? "" : "Proof Portal";
-    $("#brandingLine").classList.toggle("hidden", hideBranding);
-
-    // Client tabs
-    $("#clientTabs").innerHTML = clients.map(p =>
-      `<button type="button" class="${p.id===activeId?'active':''}" data-client="${p.id}">${p.clientName}</button>`
-    ).join("") + `<button type="button" id="tabsAddBtn">+ Add Client</button>`;
-    $("#clientTabs").querySelectorAll("[data-client]").forEach(b => b.onclick = () => { activeId = b.dataset.client; render(); });
-    const tabsAdd = $("#tabsAddBtn"); if(tabsAdd) tabsAdd.onclick = addClient;
-
-    // Shared text
-    $$("[data-client-name]").forEach(el => el.textContent = c.clientName);
-    $$("[data-first-name]").forEach(el => el.textContent = c.firstName);
-    $$("[data-current-month]").forEach(el => el.textContent = c.currentMonth);
-    $$("[data-client-link]").forEach(el => el.textContent = clientLink());
-    $$("[data-base]").forEach(el => el.textContent = cur + c.baseFee);
-    $$("[data-approved-total]").forEach(el => el.textContent = cur + approvedTotal());
-    $$("[data-total]").forEach(el => el.textContent = cur + totalDue());
-    $$("[data-total-line]").forEach(el => el.textContent = `Base ${cur}${c.baseFee} + Approved ${cur}${approvedTotal()} = Total Due ${cur}${totalDue()}`);
-    $$("[data-history-total]").forEach(el => el.textContent = cur + c.history.reduce((s,h)=>s+h.total,0));
-    $$("[data-history-count]").forEach(el => el.textContent = c.history.length);
-
-    // Hero colour
-    $("#heroTop").style.background = colourFor(c.layout);
-
-    // Agency form values
-    $("#clientName").value = c.clientName;
-    $("#firstName").value = c.firstName;
-    $("#baseFee").value = c.baseFee;
-    $("#currency").value = c.currency;
-    $("#layout").value = c.layout;
-    $("#provider").value = c.provider;
-    $("#paymentLink").value = c.paymentLink;
-    const bk = c.banking || {};
-    const setVal = (id, v) => { const el = document.getElementById(id); if(el) el.value = v || ""; };
-    setVal("bankName", bk.bankName); setVal("accountName", bk.accountName); setVal("accountNumber", bk.accountNumber); setVal("sortCode", bk.sortCode); setVal("paymentRef", bk.paymentRef);
-
-    // Agency items
-    $("#agencyItems").innerHTML = c.deliverables.map(d =>
-      `<div class="item"><b>${d.name} <span class="pill">${d.month}</span></b><span>${cur}${d.price}</span><button class="icon-btn" data-del="${d.id}" aria-label="Remove ${d.name}">🗑</button></div>`
-    ).join("") || "<p style='font-size:14px;color:var(--charcoal-soft)'>No extra items yet.</p>";
-    $("#agencyItems").querySelectorAll("[data-del]").forEach(b => b.onclick = () => { c.deliverables = c.deliverables.filter(d => d.id !== b.dataset.del); toast("Item removed."); render(); });
-
-    // Docs
-    const docsHtml = c.docs.map(d =>
-      `<div class="item"><b>${d.name} (${d.kind})</b><button class="btn" data-view-doc="${d.id}" type="button">View</button><button class="icon-btn" data-del-doc="${d.id}">🗑</button></div>`
-    ).join("");
-    $("#agencyDocs").innerHTML = docsHtml;
-    $("#clientDocs").innerHTML = docsHtml || "<p style='font-size:14px'>No documents yet.</p>";
-    document.querySelectorAll("[data-view-doc]").forEach(b => b.onclick = () => toast("Opening " + c.docs.find(d=>d.id===b.dataset.viewDoc)?.name + "…"));
-    document.querySelectorAll("[data-del-doc]").forEach(b => b.onclick = () => { c.docs = c.docs.filter(d => d.id !== b.dataset.delDoc); toast("Document removed."); render(); });
-
-    // Client items
-    const thisMonth = c.deliverables.filter(d => d.month === c.currentMonth);
-    $("#clientItems").innerHTML = thisMonth.map(d =>
-      `<div class="item" style="border:2px solid var(--line);background:#fff"><b>${d.name}<br /><span style="font-size:14px;color:var(--charcoal-soft)">${cur}${d.price}</span></b><button class="btn ${d.approved?'olive':'orange'}" data-approve="${d.id}" type="button">${d.approved?'✓ Approved':'Approve'}</button></div>`
-    ).join("") || "<p>No items for this month yet.</p>";
-    $("#clientItems").querySelectorAll("[data-approve]").forEach(b => b.onclick = () => {
-      const d = c.deliverables.find(x => x.id === b.dataset.approve);
-      d.approved = !d.approved;
-      toast(d.approved ? `${d.name} approved.` : `${d.name} unapproved.`);
-      render();
-    });
-
-    // Pay button vs Banking Details
-    const bk2 = c.banking || {};
-    const hasBank = !!(bk2.bankName || bk2.accountNumber);
-    const bankBox = document.getElementById("bankingBox");
-    if(bankBox){
-      if(!c.paymentLink && hasBank){
-        bankBox.classList.remove("hidden");
-        document.getElementById("bankingDetails").innerHTML = [
-          bk2.bankName ? "<p style='margin:0'><b>Bank:</b> " + bk2.bankName + "</p>" : "",
-          bk2.accountName ? "<p style='margin:0'><b>Account Name:</b> " + bk2.accountName + "</p>" : "",
-          bk2.accountNumber ? "<p style='margin:0'><b>Account Number:</b> " + bk2.accountNumber + "</p>" : "",
-          bk2.sortCode ? "<p style='margin:0'><b>Sort / Branch Code:</b> " + bk2.sortCode + "</p>" : "",
-          bk2.paymentRef ? "<p style='margin:0'><b>Reference:</b> " + bk2.paymentRef + "</p>" : "",
-          "<p style='margin:8px 0 0'><b>Amount Due:</b> " + cur + totalDue() + "</p>"
-        ].join("");
-      } else { bankBox.classList.add("hidden"); }
-    }
-    const copyBank = document.getElementById("copyBankingBtn");
-    if(copyBank) copyBank.onclick = async () => {
-      const txt = "Bank: " + (bk2.bankName||"") + "\nAccount Name: " + (bk2.accountName||"") + "\nAccount Number: " + (bk2.accountNumber||"") + "\nSort / Branch: " + (bk2.sortCode||"") + "\nReference: " + (bk2.paymentRef||"") + "\nAmount: " + cur + totalDue();
-      try { await navigator.clipboard.writeText(txt); toast("Banking details copied."); } catch { toast("Select the details to copy them."); }
-    };
-    // Pay button
-    const pay = $("#payBtn");
-    pay.textContent = "Pay Now via " + c.provider;
-    if(c.paymentLink){ pay.href = c.paymentLink; pay.onclick = null; pay.style.display = "flex"; }
-    else if(hasBank){ pay.style.display = "none"; }
-    else { pay.style.display = "flex"; pay.removeAttribute("href"); pay.onclick = (e) => { e.preventDefault(); toast("Add a payment link or banking details in Agency View first."); }; }
-
-    // Pending POP - client box + agency inbox
-    const pend = c.pendingPayments || [];
-    const pendBox = document.getElementById("pendingBox");
-    if(pendBox){
-      if(pend.length){
-        pendBox.classList.remove("hidden");
-        const pp = pend[0];
-        document.getElementById("pendingText").textContent = pp.month + " — " + cur + pp.total + " — POP: " + pp.popName + " — uploaded " + pp.popDate;
-        const pb = document.getElementById("paidBtn"); if(pb) pb.textContent = "POP Uploaded — Awaiting Verification";
-      } else { pendBox.classList.add("hidden"); const pb2 = document.getElementById("paidBtn"); if(pb2) pb2.textContent = "I’ve Paid — Upload POP"; }
-    }
-    const inbox = document.getElementById("popInboxList");
-    if(inbox){
-      inbox.innerHTML = pend.map(pp => `<div class="item" style="flex-wrap:wrap"><b>${pp.month} — ${cur}${pp.total}<br /><span style="font-size:13px;font-weight:400">POP: ${pp.popName} • ${pp.popDate}</span></b><button class="btn olive" data-confirm-pop="${pp.id}" type="button">✓ Confirm Paid</button><button class="btn" data-reject-pop="${pp.id}" type="button">✕ Reject</button></div>`).join("") || "<p style='font-size:14px;color:var(--charcoal-soft)'>No POP awaiting verification for this client.</p>";
-      inbox.querySelectorAll("[data-confirm-pop]").forEach(b => b.onclick = () => confirmPop(b.dataset.confirmPop));
-      inbox.querySelectorAll("[data-reject-pop]").forEach(b => b.onclick = () => rejectPop(b.dataset.rejectPop));
-    }
-    // History
-    $("#historyList").innerHTML = c.history.map(h =>
-      `<div class="history-item"><div class="history-head"><b>${h.month}<br /><span style="font-size:14px;color:var(--charcoal-soft)">${h.date}</span></b><span style="font-size:24px;font-weight:900">${cur}${h.total}</span><span class="badge">✓ Paid</span><button class="btn dark" data-history="${h.id}" type="button">View Details</button></div>${openHistory[h.id] ? `<div style="padding:16px 20px;font-size:14px">${h.items.map(i=>`<p style="display:flex;justify-content:space-between"><span>${i.name}</span><span>${cur}${i.price}</span></p>`).join("")}</div>` : ""}</div>`
-    ).join("") || "<p>No paid months yet.</p>";
-    $("#historyList").querySelectorAll("[data-history]").forEach(b => b.onclick = () => { openHistory[b.dataset.history] = !openHistory[b.dataset.history]; render(); });
-  }
-
-  function updateClient(patch){
-    Object.assign(current(), patch);
-    render();
-  }
-  // Client search - filter as you type, tap to load that client
-  function renderClientSearch(q){
-    const box = document.getElementById("clientSearchResults");
-    if(!box) return;
-    q = (q||"").trim().toLowerCase();
-    if(!q){ box.style.display = "none"; box.innerHTML = ""; return; }
-    const matches = clients.filter(c => (c.clientName||"").toLowerCase().includes(q));
-    if(!matches.length){ box.style.display = "block"; box.innerHTML = '<p style="padding:14px 16px;margin:0;font-weight:700">No client called "' + q + '" yet. Add them as a new client below.</p>'; return; }
-    box.style.display = "block";
-    box.innerHTML = matches.map(c => '<button type="button" data-search-client="' + c.id + '" style="display:flex;justify-content:space-between;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:14px 16px;font-weight:800;cursor:pointer"><span>' + c.clientName + '</span><span style="opacity:.6;font-weight:700">Load →</span></button>').join("");
-    box.querySelectorAll("[data-search-client]").forEach(b => b.onclick = () => { activeId = b.dataset.searchClient; view = "agency"; const inp = document.getElementById("clientSearch"); if(inp) inp.value = ""; box.style.display = "none"; render(); toast("Loaded " + current().clientName); });
-  }
-  function addClient(){
-    const n = clients.length + 1;
-    const nc = { id:uid(), clientName:`New Client ${n}`, firstName:"Alex", baseFee:500, currency:"£", layout:"Olive", paymentLink:"", provider:"Stripe", currentMonth:"December 2026", deliverables:[], docs:[], history:[], pendingPayments:[] };
-    clients.push(nc); activeId = nc.id; view = "agency";
-    toast("New client added. Edit the details on the left.");
-    render();
-  }
-
-  // 8. Wiring — every button on its own line
-  $("#agencyBtn").onclick = () => { view = "agency"; render(); };
-  $("#clientBtn").onclick = () => { view = "client"; render(); };
-  $("#openClientBtn").onclick = () => { view = "client"; render(); };
-  $("#addClientBtn").onclick = addClient;
-  const cs = document.getElementById("clientSearch"); if(cs) cs.oninput = (e) => renderClientSearch(e.target.value);
-  document.addEventListener("click", (e) => { if(!e.target.closest("#clientSearch") && !e.target.closest("#clientSearchResults")){ const b = document.getElementById("clientSearchResults"); if(b) b.style.display = "none"; } });
-  $("#hideBranding").onchange = (e) => { hideBranding = e.target.checked; render(); };
-
-  $("#clientName").oninput = (e) => updateClient({ clientName: e.target.value });
-  $("#firstName").oninput = (e) => updateClient({ firstName: e.target.value });
-  $("#baseFee").oninput = (e) => updateClient({ baseFee: Number(e.target.value) || 0 });
-  $("#currency").onchange = (e) => updateClient({ currency: e.target.value });
-  $("#layout").onchange = (e) => updateClient({ layout: e.target.value });
-  $("#provider").onchange = (e) => updateClient({ provider: e.target.value });
-  $("#paymentLink").oninput = (e) => updateClient({ paymentLink: e.target.value });
-  const bankInput = (id, key) => { const el = document.getElementById(id); if(el) el.oninput = (e) => { const c = current(); c.banking = c.banking || {}; c.banking[key] = e.target.value; render(); }; };
-  bankInput("bankName", "bankName"); bankInput("accountName", "accountName"); bankInput("accountNumber", "accountNumber"); bankInput("sortCode", "sortCode"); bankInput("paymentRef", "paymentRef");
-
-  $("#addItemBtn").onclick = () => {
-    const name = $("#itemName").value.trim();
-    const price = Number($("#itemPrice").value);
-    if(!name){ toast("Add an item name first."); return; }
-    if(!Number.isFinite(price) || price < 0){ toast("Add a valid price."); return; }
-    current().deliverables.push({ id:uid(), name, price, month: $("#itemMonth").value, approved:false });
-    toast(`Added ${name} to ${$("#itemMonth").value}.`);
-    $("#itemName").value = ""; $("#itemPrice").value = "";
-    render();
-  };
-<script>
-  window.addEventListener('load', () => {
-    $("#chooseFileBtn").onclick = () => $("#fileInput").click();
-    $("#fileInput").onchange = (e) => {
-      const f = e.target.files?.[0]; if(!f) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        current().docs.push({
-          id: uid(),
-          name: f.name.replace(/\.[^.]+$/,""),
-          kind: f.type.startsWith("image/") ? "Image" : "PDF",
-          data: reader.result,
-          fileName: f.name,
-          fileType: f.type
-        });
-        toast(`Added ${f.name} to Documents.`);
-        e.target.value = "";
-        render();
-      };
-      reader.readAsDataURL(f);
-    };
-  });
+let supabase=null;
+window.__supabaseReady=(async()=>{try{const m=await import("https://esm.sh/@supabase/supabase-js@2");supabase=m.createClient("https://ffjlnzvmzmsafzfbhcwh.supabase.co","sb_publishable_PZ__mkcF5ddkQ96es8uFvQ_8SL0mYPl");}catch(e){console.warn("Supabase offline, using local mode",e);}})();
+async function signUp(){const msg=document.getElementById('auth-msg');msg.innerText="Creating account...";const email=document.getElementById('auth-email').value.trim();const password=document.getElementById('auth-password').value;if(!email||!password){msg.innerText="Add email + password first.";return;}await window.__supabaseReady;if(!supabase){msg.innerText="Supabase not connected yet, try again in 2 seconds.";return;}const{data,error}=await supabase.auth.signUp({email,password});if(error){msg.innerText=error.message;return;}msg.innerText="Done! Check your email (and Spam) for the confirm link, then click Log In.";}
+async function logIn(){const msg=document.getElementById('auth-msg');const email=document.getElementById('auth-email').value.trim();const password=document.getElementById('auth-password').value;await window.__supabaseReady;const{data,error}=await supabase.auth.signInWithPassword({email,password});if(error){msg.innerText=error.message;return;}msg.innerText="Logged in as "+email;document.getElementById('auth-box').style.display='none';}
+async function logOut(){await window.__supabaseReady;if(supabase)await supabase.auth.signOut();document.getElementById('auth-box').style.display='block';document.getElementById('auth-msg').innerText="Logged out.";}
+const uid=()=>Math.random().toString(36).slice(2,9);
+const slugify=(s)=>s.trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"client";
+const money=(c)=>c==="£"?"£":c==="€"?"€":c==="R"?"R":"$";
+const $=(sel)=>document.querySelector(sel);
+const $$=(sel)=>document.querySelectorAll(sel);
+let clients=[];let activeId=null;let view="agency";let hideBranding=false;let openHistory={};
+const current=()=>clients.find(c=>c.id===activeId)??clients[0]??{clientName:"",firstName:"",baseFee:0,currency:"R",paymentLink:"",provider:"Stripe",currentMonth:"December 2026",deliverables:[],docs:[],history:[],pendingPayments:[]};
+const clientLink=()=>`${location.origin}${location.pathname}?client=${slugify(current().clientName)}`;
+const approvedTotal=()=>current().deliverables.filter(d=>d.month===current().currentMonth&&d.approved).reduce((s,d)=>s+d.price,0);
+const totalDue=()=>current().baseFee+approvedTotal();
+function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.remove("hidden");setTimeout(()=>el.classList.add("hidden"),3200);}
+async function handleSaveClick(){if(!current().clientName||!current().clientName.trim()){toast("Add the Client Name first - before you Save.");const el=document.getElementById("clientName");if(el)el.focus();return;}const c=current();const slug=slugify(c.clientName);const link=`${location.origin}${location.pathname}?client=${slug}`;$("#linkBox").classList.remove("hidden");$("#linkText").textContent=link;$("#linkInput").value=link;$("#whatsappLink").href=`https://wa.me/?text=${encodeURIComponent(`Hi ${c.firstName}, here is your portal: ${link}`)}`;toast("Saved! Client link: "+link);if(!supabase){toast("Saved locally. Add your Supabase key to sync it.");return;}const{error}=await supabase.from("portals").upsert({slug,client_name:c.clientName,first_name:c.firstName,currency:c.currency,base_fee:c.baseFee,payment_link:c.paymentLink,provider:c.provider,deliverables:c.deliverables,docs:c.docs,history:c.history,current_month:c.currentMonth,banking_details:c.banking||{},pending_payments:c.pendingPayments||[]},{onConflict:"slug"});if(error){console.error(error);toast("Saved locally, but Supabase said: "+error.message);}else{toast("Saved! Client link: "+link);}}
+async function loadPortalFromSupabase(slug){if(!supabase)return null;const{data,error}=await supabase.from("portals").select("*").eq("slug",slug).maybeSingle();if(error||!data)return null;return data;}
+function render(){
+const slugFromUrl=new URLSearchParams(location.search).get("client");const isClientLink=!!slugFromUrl;
+if(!isClientLink&&clients.length===0){clients.push({id:"new-1",clientName:"",firstName:"",baseFee:0,currency:"R",paymentLink:"",provider:"Stripe",currentMonth:"December 2026",deliverables:[],docs:[],history:[],pendingPayments:[]});activeId="new-1";view="agency";}
+const c=current();const cur=money(c.currency);
+if(isClientLink){$("#agencyView").classList.add("hidden");$("#clientView").classList.remove("hidden");}else{$("#agencyView").classList.toggle("hidden",view!=="agency");$("#clientView").classList.toggle("hidden",view!=="client");}
+$("#agencyBtn").classList.toggle("active",view==="agency"&&!isClientLink);$("#clientBtn").classList.toggle("active",view==="client"||isClientLink);
+$("#brandLabel").textContent=hideBranding?"":"Proof Portal";$("#brandingLine").classList.toggle("hidden",hideBranding);
+$("#clientTabs").innerHTML=clients.map(p=>`<button type="button" class="${p.id===activeId?'active':''}" data-client="${p.id}">${p.clientName||'New Client'}</button>`).join("")+`<button type="button" id="tabsAddBtn">+ Add Client</button>`;
+$("#clientTabs").querySelectorAll("[data-client]").forEach(b=>b.onclick=()=>{activeId=b.dataset.client;render();});
+const tabsAdd=$("#tabsAddBtn");if(tabsAdd)tabsAdd.onclick=addClient;
+$$("[data-client-name]").forEach(el=>el.textContent=c.clientName);$$("[data-first-name]").forEach(el=>el.textContent=c.firstName);$$("[data-current-month]").forEach(el=>el.textContent=c.currentMonth);$$("[data-client-link]").forEach(el=>el.textContent=clientLink());$$("[data-base]").forEach(el=>el.textContent=cur+c.baseFee);$$("[data-approved-total]").forEach(el=>el.textContent=cur+approvedTotal());$$("[data-total]").forEach(el=>el.textContent=cur+totalDue());$$("[data-total-line]").forEach(el=>el.textContent=`Base ${cur}${c.baseFee} + Approved ${cur}${approvedTotal()} = Total Due ${cur}${totalDue()}`);$$("[data-history-total]").forEach(el=>el.textContent=cur+c.history.reduce((s,h)=>s+h.total,0));$$("[data-history-count]").forEach(el=>el.textContent=c.history.length);
+$("#clientName").value=c.clientName;$("#firstName").value=c.firstName;$("#baseFee").value=c.baseFee;$("#currency").value=c.currency;$("#provider").value=c.provider;$("#paymentLink").value=c.paymentLink;
+const bk=c.banking||{};const setVal=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v||"";};setVal("bankName",bk.bankName);setVal("accountName",bk.accountName);setVal("accountNumber",bk.accountNumber);setVal("sortCode",bk.sortCode);setVal("paymentRef",bk.paymentRef);
+$("#agencyItems").innerHTML=c.deliverables.map(d=>`<div class="item"><b>${d.name} <span class="pill">${d.month}</span></b><span>${cur}${d.price}</span><button class="icon-btn" data-del="${d.id}">🗑</button></div>`).join("")||"<p style='font-size:14px;color:var(--charcoal-soft)'>No extra items yet.</p>";
+$("#agencyItems").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{c.deliverables=c.deliverables.filter(d=>d.id!==b.dataset.del);toast("Item removed.");render();});
+const docsHtml=c.docs.map(d=>`<div class="item"><b>${d.name} (${d.kind})</b><button class="btn" data-view-doc="${d.id}" type="button">View</button><button class="icon-btn" data-del-doc="${d.id}">🗑</button></div>`).join("");
+$("#agencyDocs").innerHTML=docsHtml;$("#clientDocs").innerHTML=docsHtml||"<p style='font-size:14px'>No documents yet.</p>";
+document.querySelectorAll("[data-view-doc]").forEach(b=>b.onclick=()=>{const d=c.docs.find(x=>x.id===b.dataset.viewDoc);if(!d)return;if(d.data){const w=window.open();w.document.write(`<iframe src="${d.data}" style="width:100%;height:100%;border:0"></iframe>`);}else{toast("No file saved for "+d.name+" — re-upload it.");}});
+document.querySelectorAll("[data-del-doc]").forEach(b=>b.onclick=()=>{c.docs=c.docs.filter(d=>d.id!==b.dataset.delDoc);toast("Document removed.");render();});
+const thisMonth=c.deliverables.filter(d=>d.month===c.currentMonth);
+$("#clientItems").innerHTML=thisMonth.map(d=>`<div class="item" style="border:2px solid var(--line);background:#fff"><b>${d.name}<br /><span style="font-size:14px;color:var(--charcoal-soft)">${cur}${d.price}</span></b><button class="btn ${d.approved?'olive':'orange'}" data-approve="${d.id}" type="button">${d.approved?'✓ Approved':'Approve'}</button></div>`).join("")||"<p>No items for this month yet.</p>";
+$("#clientItems").querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>{const d=c.deliverables.find(x=>x.id===b.dataset.approve);d.approved=!d.approved;toast(d.approved?`${d.name} approved.`:`${d.name} unapproved.`);render();});
+const bk2=c.banking||{};const hasBank=!!(bk2.bankName||bk2.accountNumber);const bankBox=document.getElementById("bankingBox");
+if(bankBox){if(!c.paymentLink&&hasBank){bankBox.classList.remove("hidden");document.getElementById("bankingDetails").innerHTML=[bk2.bankName?`<p style='margin:0'><b>Bank:</b> ${bk2.bankName}</p>`:"",bk2.accountName?`<p style='margin:0'><b>Account Name:</b> ${bk2.accountName}</p>`:"",bk2.accountNumber?`<p style='margin:0'><b>Account Number:</b> ${bk2.accountNumber}</p>`:"",bk2.sortCode?`<p style='margin:0'><b>Sort / Branch Code:</b> ${bk2.sortCode}</p>`:"",bk2.paymentRef?`<p style='margin:0'><b>Reference:</b> ${bk2.paymentRef}</p>`:"",`<p style='margin:8px 0 0'><b>Amount Due:</b> ${cur}${totalDue()}</p>`].join("");}else{bankBox.classList.add("hidden");}}
+const copyBank=document.getElementById("copyBankingBtn");if(copyBank)copyBank.onclick=async()=>{const txt=`Bank: ${bk2.bankName||""}\nAccount Name: ${bk2.accountName||""}\nAccount Number: ${bk2.accountNumber||""}\nSort / Branch: ${bk2.sortCode||""}\nReference: ${bk2.paymentRef||""}\nAmount: ${cur}${totalDue()}`;try{await navigator.clipboard.writeText(txt);toast("Banking details copied.");}catch{toast("Select the details to copy them.");}};
+const pay=$("#payBtn");pay.textContent="Pay Now via "+c.provider;if(c.paymentLink){pay.href=c.paymentLink;pay.onclick=null;pay.style.display="flex";}else if(hasBank){pay.style.display="none";}else{pay.style.display="flex";pay.removeAttribute("href");pay.onclick=(e)=>{e.preventDefault();toast("Add a payment link or banking details in Agency View first.");};}
+const pend=c.pendingPayments||[];const pendBox=document.getElementById("pendingBox");
+if(pendBox){if(pend.length){pendBox.classList.remove("hidden");const pp=pend[0];document.getElementById("pendingText").textContent=pp.month+" — "+cur+pp.total+" — POP: "+pp.popName+" — uploaded "+pp.popDate;const pb=document.getElementById("paidBtn");if(pb)pb.textContent="POP Uploaded — Awaiting Verification";}else{pendBox.classList.add("hidden");const pb2=document.getElementById("paidBtn");if(pb2)pb2.textContent="I’ve Paid — Upload POP";}}
+const inbox=document.getElementById("popInboxList");
+if(inbox){inbox.innerHTML=pend.map(pp=>`<div class="item" style="flex-wrap:wrap"><b>${pp.month} — ${cur}${pp.total}<br /><span style="font-size:13px;font-weight:400">POP: ${pp.popName} • ${pp.popDate}</span></b><button class="btn olive" data-confirm-pop="${pp.id}" type="button">✓ Confirm Paid</button><button class="btn" data-reject-pop="${pp.id}" type="button">✕ Reject</button></div>`).join("")||"<p style='font-size:14px;color:var(--charcoal-soft)'>No POP awaiting verification for this client.</p>";inbox.querySelectorAll("[data-confirm-pop]").forEach(b=>b.onclick=()=>confirmPop(b.dataset.confirmPop));inbox.querySelectorAll("[data-reject-pop]").forEach(b=>b.onclick=()=>rejectPop(b.dataset.rejectPop));}
+$("#historyList").innerHTML=c.history.map(h=>`<div class="history-item"><div class="history-head"><b>${h.month}<br /><span style="font-size:14px;color:var(--charcoal-soft)">${h.date}</span></b><span style="font-size:24px;font-weight:900">${cur}${h.total}</span><span class="badge">✓ Paid</span><button class="btn dark" data-history="${h.id}" type="button">View Details</button></div>${openHistory[h.id]?`<div style="padding:16px 20px;font-size:14px">${h.items.map(i=>`<p style="display:flex;justify-content:space-between"><span>${i.name}</span><span>${cur}${i.price}</span></p>`).join("")}</div>`:""}</div>`).join("")||"<p>No paid months yet.</p>";
+$("#historyList").querySelectorAll("[data-history]").forEach(b=>b.onclick=()=>{openHistory[b.dataset.history]=!openHistory[b.dataset.history];render();});
+}
+function updateClient(patch){Object.assign(current(),patch);render();}
+function renderClientSearch(q){const box=document.getElementById("clientSearchResults");if(!box)return;q=(q||"").trim().toLowerCase();if(!q){box.style.display="none";box.innerHTML="";return;}const matches=clients.filter(c=>(c.clientName||"").toLowerCase().includes(q));if(!matches.length){box.style.display="block";box.innerHTML='<p style="padding:14px 16px;margin:0;font-weight:700">No client called "'+q+'" yet. Add them as a new client below.</p>';return;}box.style.display="block";box.innerHTML=matches.map(c=>'<button type="button" data-search-client="'+c.id+'" style="display:flex;justify-content:space-between;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:14px 16px;font-weight:800;cursor:pointer"><span>'+c.clientName+'</span><span style="opacity:.6;font-weight:700">Load →</span></button>').join("");box.querySelectorAll("[data-search-client]").forEach(b=>b.onclick=()=>{activeId=b.dataset.searchClient;view="agency";const inp=document.getElementById("clientSearch");if(inp)inp.value="";box.style.display="none";render();toast("Loaded "+current().clientName);});}
+function addClient(){const n=clients.length+1;const nc={id:uid(),clientName:`New Client ${n}`,firstName:"Alex",baseFee:500,currency:"R",paymentLink:"",provider:"Stripe",currentMonth:"December 2026",deliverables:[],docs:[],history:[],pendingPayments:[]};clients.push(nc);activeId=nc.id;view="agency";toast("New client added. Edit the details on the left.");render();}
+function confirmPop(id){const c=current();const pp=(c.pendingPayments||[]).find(x=>x.id===id);if(!pp)return;const next=c.currentMonth==="December 2026"?"January 2027":c.currentMonth==="November 2026"?"December 2026":"February 2027";c.history.unshift({id:uid(),month:pp.month,total:pp.total,status:"Paid",date:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),items:pp.items,docs:c.docs.map(d=>d.name),popName:pp.popName});c.deliverables=c.deliverables.filter(d=>d.month!==c.currentMonth);c.pendingPayments=(c.pendingPayments||[]).filter(x=>x.id!==id);c.currentMonth=next;toast("Confirmed Paid — moved to History.");render();}
+function rejectPop(id){const c=current();c.pendingPayments=(c.pendingPayments||[]).filter(x=>x.id!==id);toast("POP rejected — client stays on Current Month.");render();}
+$("#agencyBtn").onclick=()=>{view="agency";render();};
+$("#clientBtn").onclick=()=>{view="client";render();};
+$("#openClientBtn").onclick=()=>{view="client";render();};
+$("#addClientBtn").onclick=addClient;
+const cs=document.getElementById("clientSearch");if(cs)cs.oninput=(e)=>renderClientSearch(e.target.value);
+document.addEventListener("click",(e)=>{if(!e.target.closest("#clientSearch")&&!e.target.closest("#clientSearchResults")){const b=document.getElementById("clientSearchResults");if(b)b.style.display="none";}});
+$("#hideBranding").onchange=(e)=>{hideBranding=e.target.checked;render();};
+$("#clientName").oninput=(e)=>updateClient({clientName:e.target.value});
+$("#firstName").oninput=(e)=>updateClient({firstName:e.target.value});
+$("#baseFee").oninput=(e)=>updateClient({baseFee:Number(e.target.value)||0});
+$("#currency").onchange=(e)=>updateClient({currency:e.target.value});
+$("#provider").onchange=(e)=>updateClient({provider:e.target.value});
+$("#paymentLink").oninput=(e)=>updateClient({paymentLink:e.target.value});
+const bankInput=(id,key)=>{const el=document.getElementById(id);if(el)el.oninput=(e)=>{const c=current();c.banking=c.banking||{};c.banking[key]=e.target.value;render();};};
+bankInput("bankName","bankName");bankInput("accountName","accountName");bankInput("accountNumber","accountNumber");bankInput("sortCode","sortCode");bankInput("paymentRef","paymentRef");
+$("#addItemBtn").onclick=()=>{const name=$("#itemName").value.trim();const price=Number($("#itemPrice").value);if(!name){toast("Add an item name first.");return;}if(!Number.isFinite(price)||price<0){toast("Add a valid price.");return;}current().deliverables.push({id:uid(),name,price,month:$("#itemMonth").value,approved:false});toast(`Added ${name} to ${$("#itemMonth").value}.`);$("#itemName").value="";$("#itemPrice").value="";render();};
+$("#savePortalBtn").onclick=handleSaveClick;$("#saveLinkBtn").onclick=handleSaveClick;
+$("#copyLinkBtn").onclick=async()=>{try{await navigator.clipboard.writeText($("#linkInput").value);toast("Client link copied.");}catch{$("#linkInput").select();toast("Select the link to copy it.");}};
+$("#paidBtn").onclick=()=>{if((current().pendingPayments||[]).length){toast("POP already uploaded — awaiting agency verification.");return;}const el=document.getElementById("popInput");if(el)el.click();};
+const popEl=document.getElementById("popInput");if(popEl)popEl.onchange=(e)=>{const f=e.target.files?.[0];if(!f)return;const c=current();c.pendingPayments=c.pendingPayments||[];c.pendingPayments.unshift({id:uid(),month:c.currentMonth,total:totalDue(),status:"awaiting",popName:f.name,popDate:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),items:[{name:"Base",price:c.baseFee},...c.deliverables.filter(d=>d.month===c.currentMonth&&d.approved).map(d=>({name:d.name,price:d.price}))]});toast("POP uploaded — awaiting agency verification. It will move to History once confirmed.");e.target.value="";render();};
+const slugFromUrl=new URLSearchParams(location.search).get("client");const isClientLink=!!slugFromUrl;
+const _banner=document.getElementById("clientDownloadBanner");if(isClientLink&&_banner)_banner.style.display="flex";
+if(isClientLink){view="client";document.querySelector(".toggle").style.display="none";document.getElementById("clientTabs").style.display="none";document.querySelectorAll("[data-client-name]").forEach(el=>el.textContent="Loading…");}
+if(slugFromUrl){view="client";loadPortalFromSupabase(slugFromUrl).then(data=>{if(!data){const hero=document.getElementById("heroTop");if(hero)hero.innerHTML='<h1 style="font-size:42px;line-height:1">Portal not found</h1><p style="font-size:18px">No saved portal for <b>'+slugFromUrl+'</b> yet.</p><p style="font-size:15px;opacity:.9">Ask your agency to open Agency View, fill in the Client Name, and tap Save & Generate Link again.</p>';toast("No saved portal for "+slugFromUrl+" yet.");return;}const mapped={id:slugFromUrl,clientName:data.client_name,firstName:data.first_name||data.client_name,baseFee:Number(data.base_fee)||0,currency:data.currency||"R",paymentLink:data.payment_link||"",provider:data.provider||"Stripe",currentMonth:data.current_month||"December 2026",deliverables:Array.isArray(data.deliverables)?data.deliverables:[],docs:Array.isArray(data.docs)?data.docs:[],history:Array.isArray(data.history)?data.history:[],banking:data.banking_details||{},pendingPayments:Array.isArray(data.pending_payments)?data.pending_payments:[]};const existing=clients.findIndex(c=>c.id===slugFromUrl||slugify(c.clientName)===slugFromUrl);if(existing>=0)clients[existing]={...clients[existing],...mapped};else clients.push(mapped);activeId=slugFromUrl;render();toast("Loaded "+data.client_name+" from Supabase.");});}
+let deferredPrompt=null;const showInstall=()=>{["installBtn"].forEach(id=>{const b=document.getElementById(id);if(b)b.style.display="inline-flex";});};
+window.addEventListener("beforeinstallprompt",(e)=>{e.preventDefault();deferredPrompt=e;showInstall();});
+const doInstall=async()=>{if(deferredPrompt){deferredPrompt.prompt();const c=await deferredPrompt.userChoice;deferredPrompt=null;if(c.outcome==="accepted")toast("Installed! Look for Proof Portal on your home screen.");return;}const h=document.getElementById("clientInstallHint");if(h)h.style.display="block";toast("On iPhone: Share → Add to Home Screen. On Android: menu → Add to Home screen / Install app.");};
+const ib=document.getElementById("installBtn");if(ib)ib.onclick=doInstall;
+const ibt=document.getElementById("installBtnClientTop");if(ibt)ibt.onclick=()=>{const h=document.getElementById("clientInstallHint");if(h)h.style.display="block";doInstall();};
+window.addEventListener("appinstalled",()=>{const b=document.getElementById("installBtn");if(b)b.style.display="none";});
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js");}
+render();
+// Upload — attached on load, single copy, actually saves file data
+window.addEventListener('load',()=>{
+  const fi=document.getElementById('fileInput');if(!fi)return;
+  fi.onchange=(e)=>{const f=e.target.files?.[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{current().docs.push({id:uid(),name:f.name.replace(/\.[^.]+$/,""),kind:f.type.startsWith("image/")?"Image":"PDF",data:reader.result,fileName:f.name,fileType:f.type});toast(`Added ${f.name} to Documents.`);e.target.value="";render();};reader.readAsDataURL(f);};
+});
 </script>
 </body>
 </html>
-
-  // Save buttons — THE FIX: each on its own line, calling the same function
-  $("#savePortalBtn").onclick = handleSaveClick;
-  $("#saveLinkBtn").onclick = handleSaveClick;
-
-  $("#copyLinkBtn").onclick = async () => {
-    try { await navigator.clipboard.writeText($("#linkInput").value); toast("Client link copied."); }
-    catch { $("#linkInput").select(); toast("Select the link to copy it."); }
-  };
-
-  $("#paidBtn").onclick = () => { if((current().pendingPayments||[]).length){ toast("POP already uploaded — awaiting agency verification."); return; } const el = document.getElementById("popInput"); if(el) el.click(); };
-  const popEl = document.getElementById("popInput");
-  if(popEl) popEl.onchange = (e) => {
-    const f = e.target.files?.[0]; if(!f) return;
-    const c = current();
-    c.pendingPayments = c.pendingPayments || [];
-    c.pendingPayments.unshift({ id: uid(), month: c.currentMonth, total: totalDue(), status: "awaiting", popName: f.name, popDate: new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}), items: [{ name:"Base", price:c.baseFee }, ...c.deliverables.filter(d=>d.month===c.currentMonth && d.approved).map(d=>({name:d.name, price:d.price}))] });
-    toast("POP uploaded — awaiting agency verification. It will move to History once confirmed.");
-    e.target.value = ""; render();
-  };
-  function confirmPop(id){
-    const c = current();
-    const pp = (c.pendingPayments||[]).find(x=>x.id===id); if(!pp) return;
-    const next = c.currentMonth === "December 2026" ? "January 2027" : c.currentMonth === "November 2026" ? "December 2026" : "February 2027";
-    c.history.unshift({ id:uid(), month:pp.month, total:pp.total, status:"Paid", date:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}), items:pp.items, docs:c.docs.map(d=>d.name), popName:pp.popName });
-    c.deliverables = c.deliverables.filter(d => d.month !== c.currentMonth);
-    c.pendingPayments = (c.pendingPayments||[]).filter(x=>x.id!==id);
-    c.currentMonth = next;
-    toast("Confirmed Paid — moved to History.");
-    render();
-  }
-  function rejectPop(id){
-    const c = current();
-    c.pendingPayments = (c.pendingPayments||[]).filter(x=>x.id!==id);
-    toast("POP rejected — client stays on Current Month.");
-    render();
-  };
-
-  // 9. CLIENT LINK MODE: if ?client= is present, this is a CLIENT, not you.
-  // Hide Agency View completely - client must never see it or Client demo data.
-  const slugFromUrl = new URLSearchParams(location.search).get("client");
-  const isClientLink = !!slugFromUrl;
-  // Show download banner on client links
-  const _banner = document.getElementById("clientDownloadBanner");
-  if(isClientLink && _banner) _banner.style.display = "flex";
-  if(isClientLink){
-    view = "client";
-    // Hide toggle + tabs immediately, before render
-    const tog = document.querySelector(".toggle"); if(tog) tog.style.display = "none";
-    const tabs = document.getElementById("clientTabs"); if(tabs) tabs.style.display = "none";
-    // Show a loading state, NOT Client demo data
-    document.querySelectorAll("[data-client-name]").forEach(el => el.textContent = "Loading…");
-  }
-  if(slugFromUrl){
-    view = "client"; // client links always open in Client View, never Agency View
-    loadPortalFromSupabase(slugFromUrl).then(data => {
-      if(!data){
-        // Show a clean error, not "Portal not found Portal"
-        const hero = document.getElementById("heroTop"); if(hero) hero.innerHTML = '<h1 style="font-size:42px;line-height:1">Portal not found</h1><p style="font-size:18px">No saved portal for <b>' + slugFromUrl + '</b> yet.</p><p style="font-size:15px;opacity:.9">Ask your agency to open Agency View, fill in the Client Name, and tap Save & Generate Link again.</p>';
-        toast("No saved portal for " + slugFromUrl + " yet.");
-        return;
-      }
-      // Replace / add this client from Supabase - do NOT leave Client showing
-      const mapped = { id: slugFromUrl, clientName: data.client_name, firstName: data.first_name || data.client_name, baseFee: Number(data.base_fee)||0, currency: data.currency || "£", layout: data.layout || "Olive", paymentLink: data.payment_link || "", provider: data.provider || "Stripe", currentMonth: data.current_month || "December 2026", deliverables: Array.isArray(data.deliverables) ? data.deliverables : [], docs: Array.isArray(data.docs) ? data.docs : [], history: Array.isArray(data.history) ? data.history : [], banking: data.banking_details || {}, pendingPayments: Array.isArray(data.pending_payments) ? data.pending_payments : [] };
-      const existing = clients.findIndex(c => c.id === slugFromUrl || slugify(c.clientName) === slugFromUrl);
-      if(existing >= 0) clients[existing] = { ...clients[existing], ...mapped };
-      else clients.push(mapped);
-      activeId = slugFromUrl;
-      render();
-      toast("Loaded " + data.client_name + " from Supabase.");
-    });
-  }
-
-  // Install / Download button - PWA install is controlled by the browser, this surfaces it
-  let deferredPrompt = null;
-  const showInstall = () => { ["installBtn","installBtnClient"].forEach(id => { const b=document.getElementById(id); if(b) b.style.display="inline-flex"; }); };
-  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; showInstall(); });
-  const doInstall = async () => {
-    if(deferredPrompt){ deferredPrompt.prompt(); const c = await deferredPrompt.userChoice; deferredPrompt = null; if(c.outcome==="accepted") toast("Installed! Look for Proof Portal on your home screen."); return; }
-    // iPhone / no prompt yet: show manual hint
-    const h = document.getElementById("installHint"); if(h) h.style.display="block";
-    toast("On iPhone: Share → Add to Home Screen. On Android: menu → Add to Home screen / Install app.");
-  };
-  const ib = document.getElementById("installBtn"); if(ib) ib.onclick = doInstall;
-  const iba = document.getElementById("installBtnAgency"); if(iba) iba.onclick = doInstall;
-  const ibt = document.getElementById("installBtnClientTop"); if(ibt) ibt.onclick = () => {
-    const h = document.getElementById("clientInstallHint"); if(h) h.style.display = "block";
-    doInstall();
-  };
-  const ibc = document.getElementById("installBtnClient"); if(ibc) ibc.onclick = doInstall;
-  // If already installed, hide buttons
-  window.addEventListener("appinstalled", () => { ["installBtn","installBtnClient"].forEach(id => { const b=document.getElementById(id); if(b) b.style.display="none"; }); });
-
-  const unlockBtn = document.getElementById("unlockBtn");
-  if(unlockBtn) unlockBtn.onclick = () => {
-    const v = document.getElementById("passcodeInput").value;
-    if(v === AGENCY_PASSCODE){ agencyUnlocked = true; sessionStorage.setItem("pp_agency","1"); document.getElementById("passcodeError").style.display="none"; render(); }
-    else { document.getElementById("passcodeError").style.display="block"; }
-  };
-  render();
-</script>
-<script>
-  // Backup flip - standalone, runs even if main script errors
-  document.addEventListener("click", function(e) {
-    var btn = e.target.closest("#agencyBtn, #clientBtn");
-    if (!btn) return;
-    var agency = document.getElementById("agencyView");
-    var client = document.getElementById("clientView");
-    if (!agency || !client) return;
-    if (btn.id === "agencyBtn") { agency.classList.remove("hidden"); client.classList.add("hidden"); }
-    else { client.classList.remove("hidden"); agency.classList.add("hidden"); }
-  });
-  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./sw.js"); }
-</script>
-  <script>
-  // Fix: Login ONLY shows on Agency View, NEVER on Client View
-  function setupViewLogin() {
-    const authBox = document.getElementById('auth-box');
-    if (!authBox) return;
-
-    // Find your two buttons by their text - Agency View & Client View
-    const allButtons = document.querySelectorAll('button');
-    let agencyBtn = null;
-    let clientBtn = null;
-    allButtons.forEach(btn => {
-      const text = (btn.innerText || '').toLowerCase();
-      if (text.includes('agency view')) agencyBtn = btn;
-      if (text.includes('client view')) clientBtn = btn;
-    });
-
-    if (agencyBtn) {
-      agencyBtn.addEventListener('click', () => {
-        // Agency clicked -> SHOW login
-        authBox.style.display = 'block';
-      });
-    }
-    if (clientBtn) {
-      clientBtn.addEventListener('click', () => {
-        // Client clicked -> HIDE login, clients never log in
-        authBox.style.display = 'none';
-      });
-    }
-
-    // On load: if URL is a client link, hide login straight away
-    if (window.location.href.includes('client=')) {
-      authBox.style.display = 'none';
-    }
-  }
-
-  // Run it when page loads
-  window.addEventListener('load', setupViewLogin);
-</script>
-  <script>
-  // LAND ON AGENCY FIRST + FIX TOGGLE
-  window.addEventListener('load', () => {
-    const agencyMain = document.getElementById('agencyView');
-    const clientMain = document.getElementById('clientView');
-    // Your Client View might be called something else - if this doesn't work, tell me its id
-    // Common names: clientView, client-view, clientPortal
-    const clientAlt = document.getElementById('client-view') || document.getElementById('clientPortal');
-
-    const clientEl = clientMain || clientAlt;
-
-    // 1. On load: SHOW Agency, HIDE Client
-    if (agencyMain) agencyMain.classList.remove('hidden');
-    if (clientEl) clientEl.classList.add('hidden');
-
-    // 2. Find the two toggle buttons by their text
-    const allBtns = document.querySelectorAll('button, a, div[role="button"]');
-    let agencyBtn = null;
-    let clientBtn = null;
-    allBtns.forEach(b => {
-      const t = (b.innerText || '').toLowerCase().trim();
-      if (t === 'agency view' || t === 'agency: build') agencyBtn = b;
-      if (t === 'client view' || t === 'client: preview') clientBtn = b;
-    });
-
-    function setActive(btnOn, btnOff) {
-      if (btnOn) {
-        btnOn.style.background = '#22211C';
-        btnOn.style.color = '#fff';
-        btnOn.style.opacity = '1';
-      }
-      if (btnOff) {
-        btnOff.style.background = '#eee';
-        btnOff.style.color = '#22211C';
-        btnOff.style.opacity = '0.7';
-      }
-    }
-
-    if (agencyBtn && clientBtn) {
-      // Set initial: Agency is active
-      setActive(agencyBtn, clientBtn);
-
-      agencyBtn.addEventListener('click', () => {
-        if (agencyMain) agencyMain.classList.remove('hidden');
-        if (clientEl) clientEl.classList.add('hidden');
-        setActive(agencyBtn, clientBtn);
-      });
-
-      clientBtn.addEventListener('click', () => {
-        if (agencyMain) agencyMain.classList.add('hidden');
-        if (clientEl) clientEl.classList.remove('hidden');
-        setActive(clientBtn, agencyBtn);
-      });
-    }
-
-    // Also fix the "Open Client View" button inside Agency - rename it while we're here
-    const openClientBtn = document.getElementById('openClientBtn');
-    if (openClientBtn) {
-      openClientBtn.innerText = 'Preview What Client Sees →';
-      openClientBtn.addEventListener('click', () => {
-        if (agencyMain) agencyMain.classList.add('hidden');
-        if (clientEl) clientEl.classList.remove('hidden');
-        if (clientBtn) setActive(clientBtn, agencyBtn);
-      });
-    }
-  });
-</script>
-</body>
-</html>
-
