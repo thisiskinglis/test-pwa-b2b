@@ -199,8 +199,52 @@ $("#historyList").innerHTML=c.history.map(h=>`<div class="history-item"><div cla
 $("#historyList").querySelectorAll("[data-history]").forEach(b=>b.onclick=()=>{openHistory[b.dataset.history]=!openHistory[b.dataset.history];render();});
 }
 function updateClient(patch){Object.assign(current(),patch);render();}
-function renderClientSearch(q){const box=document.getElementById("clientSearchResults");if(!box)return;q=(q||"").trim().toLowerCase();if(!q){box.style.display="none";box.innerHTML="";return;}const matches=clients.filter(c=>(c.clientName||"").toLowerCase().includes(q));if(!matches.length){box.style.display="block";box.innerHTML='<p style="padding:14px 16px;margin:0;font-weight:700">No client called "'+q+'" yet. Add them as a new client below.</p>';return;}box.style.display="block";box.innerHTML=matches.map(c=>'<button type="button" data-search-client="'+c.id+'" style="display:flex;justify-content:space-between;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:14px 16px;font-weight:800;cursor:pointer"><span>'+c.clientName+'</span><span style="opacity:.6;font-weight:700">Load →</span></button>').join("");box.querySelectorAll("[data-search-client]").forEach(b=>b.onclick=()=>{activeId=b.dataset.searchClient;view="agency";const inp=document.getElementById("clientSearch");if(inp)inp.value="";box.style.display="none";render();toast("Loaded "+current().clientName);});}
-function addClient(){const n=clients.length+1;const nc={id:uid(),clientName:`New Client ${n}`,firstName:"Alex",baseFee:500,currency:"R",paymentLink:"",provider:"Stripe",currentMonth:"December 2026",deliverables:[],docs:[],history:[],pendingPayments:[]};clients.push(nc);activeId=nc.id;view="agency";toast("New client added. Edit the details on the left.");render();}
+async function renderClientSearch(q){
+  const box=document.getElementById("clientSearchResults");
+  if(!box) return;
+  q=(q||"").trim().toLowerCase();
+  if(!q){box.style.display="none";box.innerHTML="";return;}
+
+  // 1. Check local first
+  let matches=clients.filter(c=>(c.clientName||"").toLowerCase().includes(q));
+
+  // 2. If not found locally, ask Supabase directly
+  if(!matches.length){
+    await window.__supabaseReady;
+    if(supabase){
+      const {data}=await supabase.from("portals").select("*").ilike("client_name","%"+q+"%");
+      if(data && data.length){
+        matches=data.map(d=>({
+          id:d.slug,
+          clientName:d.client_name,
+          firstName:d.first_name||d.client_name,
+          baseFee:Number(d.base_fee)||0,
+          currency:d.currency||"R",
+          paymentLink:d.payment_link||"",
+          provider:d.provider||"Stripe",
+          currentMonth:d.current_month||"December 2026",
+          deliverables:Array.isArray(d.deliverables)?d.deliverables:[],
+          docs:Array.isArray(d.docs)?d.docs:[],
+          history:Array.isArray(d.history)?d.history:[],
+          banking:d.banking_details||{},
+          pendingPayments:Array.isArray(d.pending_payments)?d.pending_payments:[]
+        }));
+        // Add them to local list so next search is instant
+        matches.forEach(m=>{ if(!clients.find(c=>c.id===m.id)) clients.push(m); });
+      }
+    }
+  }
+
+  if(!matches.length){
+    box.style.display="block";
+    box.innerHTML='<p style="padding:14px 16px;margin:0;font-weight:700">No client called "'+q+'" yet. Add them as a new client below.</p>';
+    return;
+  }
+  box.style.display="block";
+  box.innerHTML=matches.map(c=>'<button type="button" data-search-client="'+c.id+'" style="display:flex;justify-content:space-between;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:14px 16px;font-weight:800;cursor:pointer"><span>'+c.clientName+'</span><span style="opacity:.6;font-weight:700">Load →</span></button>').join("");
+  box.querySelectorAll("[data-search-client]").forEach(b=>b.onclick=()=>{activeId=b.dataset.searchClient;view="agency";const inp=document.getElementById("clientSearch");if(inp)inp.value="";box.style.display="none";render();toast("Loaded "+current().clientName);});
+}
+  function addClient(){const n=clients.length+1;const nc={id:uid(),clientName:`New Client ${n}`,firstName:"Alex",baseFee:500,currency:"R",paymentLink:"",provider:"Stripe",currentMonth:"December 2026",deliverables:[],docs:[],history:[],pendingPayments:[]};clients.push(nc);activeId=nc.id;view="agency";toast("New client added. Edit the details on the left.");render();}
 function confirmPop(id){const c=current();const pp=(c.pendingPayments||[]).find(x=>x.id===id);if(!pp)return;const next=c.currentMonth==="December 2026"?"January 2027":c.currentMonth==="November 2026"?"December 2026":"February 2027";c.history.unshift({id:uid(),month:pp.month,total:pp.total,status:"Paid",date:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),items:pp.items,docs:c.docs.map(d=>d.name),popName:pp.popName});c.deliverables=c.deliverables.filter(d=>d.month!==c.currentMonth);c.pendingPayments=(c.pendingPayments||[]).filter(x=>x.id!==id);c.currentMonth=next;toast("Confirmed Paid — moved to History.");render();}
 function rejectPop(id){const c=current();c.pendingPayments=(c.pendingPayments||[]).filter(x=>x.id!==id);toast("POP rejected — client stays on Current Month.");render();}
 $("#agencyBtn").onclick=()=>{view="agency";render();};
