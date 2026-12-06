@@ -231,7 +231,7 @@ window.addEventListener("beforeinstallprompt",(e)=>{e.preventDefault();deferredP
 const doInstall=async()=>{if(deferredPrompt){deferredPrompt.prompt();const c=await deferredPrompt.userChoice;deferredPrompt=null;if(c.outcome==="accepted")toast("Installed! Look for Proof Portal on your home screen.");return;}const h=document.getElementById("clientInstallHint");if(h)h.style.display="block";toast("On iPhone: Share → Add to Home Screen. On Android: menu → Add to Home screen / Install app.");};
 const ib=document.getElementById("installBtn");if(ib)ib.onclick=doInstall;
 const ibt=document.getElementById("installBtnClientTop");if(ibt)ibt.onclick=()=>{const h=document.getElementById("clientInstallHint");if(h)h.style.display="block";doInstall();};
-window.addEventListener("appinstalled",()=>{const b=document.getElementById("installBtn");if(b)b.style.display="none";});
+window.addEventListener("appinstalled",()=>{ updateInstallVisibility(); toast("Installed! Look for Proof Portal on your home screen."); });
 if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js");}
 render();
 const _slugAtStart = new URLSearchParams(location.search).get("client");
