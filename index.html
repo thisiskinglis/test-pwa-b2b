@@ -633,25 +633,31 @@
     $("#itemName").value = ""; $("#itemPrice").value = "";
     render();
   };
-  $("#chooseFileBtn").onclick = () => $("#fileInput").click();
-  $("#fileInput").onchange = (e) => {
-    const f = e.target.files?.[0]; if(!f) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      current().docs.push({ 
-        id: uid(), 
-        name: f.name.replace(/\.[^.]+$/,""), 
-        kind: f.type.startsWith("image/") ? "Image" : "PDF",
-        data: reader.result,
-        fileName: f.name,
-        fileType: f.type
-      });
-      toast(`Added ${f.name} to Documents.`);
-      e.target.value = ""; 
-      render();
+<script>
+  window.addEventListener('load', () => {
+    $("#chooseFileBtn").onclick = () => $("#fileInput").click();
+    $("#fileInput").onchange = (e) => {
+      const f = e.target.files?.[0]; if(!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        current().docs.push({
+          id: uid(),
+          name: f.name.replace(/\.[^.]+$/,""),
+          kind: f.type.startsWith("image/") ? "Image" : "PDF",
+          data: reader.result,
+          fileName: f.name,
+          fileType: f.type
+        });
+        toast(`Added ${f.name} to Documents.`);
+        e.target.value = "";
+        render();
+      };
+      reader.readAsDataURL(f);
     };
-    reader.readAsDataURL(f);
-  };
+  });
+</script>
+</body>
+</html>
 
   // Save buttons — THE FIX: each on its own line, calling the same function
   $("#savePortalBtn").onclick = handleSaveClick;
