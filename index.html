@@ -144,8 +144,9 @@ async function loadAllPortalsForAgency(){
   await window.__supabaseReady;
   if(!supabase) return;
   const {data,error}=await supabase.from("portals").select("*").order("created_at",{ascending:false});
-  if(error||!data) { console.log("loadAll error",error); return; }
+  if(error||!data){ console.log("loadAll error",error); return; }
   if(!data.length) return;
+  // Remove the empty "New Client" placeholder that render() adds, then load real ones
   clients = data.map(d=>({
     id: d.slug,
     clientName: d.client_name,
@@ -161,9 +162,11 @@ async function loadAllPortalsForAgency(){
     banking: d.banking_details||{},
     pendingPayments: Array.isArray(d.pending_payments)?d.pending_payments:[]
   }));
-  if(!activeId && clients.length) activeId = clients[0].id;
-  if(!slugFromUrl) loadAllPortalsForAgency();
+  if(!activeId || activeId==="new-1") activeId = clients[0].id;
   render();
+const _slugAtStart = new URLSearchParams(location.search).get("client");
+if(!_slugAtStart) loadAllPortalsForAgency();
+}
 }
 function render(){
 const slugFromUrl=new URLSearchParams(location.search).get("client");const isClientLink=!!slugFromUrl;
