@@ -769,6 +769,73 @@
   // Run it when page loads
   window.addEventListener('load', setupViewLogin);
 </script>
+  <script>
+  // LAND ON AGENCY FIRST + FIX TOGGLE
+  window.addEventListener('load', () => {
+    const agencyMain = document.getElementById('agencyView');
+    const clientMain = document.getElementById('clientView');
+    // Your Client View might be called something else - if this doesn't work, tell me its id
+    // Common names: clientView, client-view, clientPortal
+    const clientAlt = document.getElementById('client-view') || document.getElementById('clientPortal');
+
+    const clientEl = clientMain || clientAlt;
+
+    // 1. On load: SHOW Agency, HIDE Client
+    if (agencyMain) agencyMain.classList.remove('hidden');
+    if (clientEl) clientEl.classList.add('hidden');
+
+    // 2. Find the two toggle buttons by their text
+    const allBtns = document.querySelectorAll('button, a, div[role="button"]');
+    let agencyBtn = null;
+    let clientBtn = null;
+    allBtns.forEach(b => {
+      const t = (b.innerText || '').toLowerCase().trim();
+      if (t === 'agency view' || t === 'agency: build') agencyBtn = b;
+      if (t === 'client view' || t === 'client: preview') clientBtn = b;
+    });
+
+    function setActive(btnOn, btnOff) {
+      if (btnOn) {
+        btnOn.style.background = '#22211C';
+        btnOn.style.color = '#fff';
+        btnOn.style.opacity = '1';
+      }
+      if (btnOff) {
+        btnOff.style.background = '#eee';
+        btnOff.style.color = '#22211C';
+        btnOff.style.opacity = '0.7';
+      }
+    }
+
+    if (agencyBtn && clientBtn) {
+      // Set initial: Agency is active
+      setActive(agencyBtn, clientBtn);
+
+      agencyBtn.addEventListener('click', () => {
+        if (agencyMain) agencyMain.classList.remove('hidden');
+        if (clientEl) clientEl.classList.add('hidden');
+        setActive(agencyBtn, clientBtn);
+      });
+
+      clientBtn.addEventListener('click', () => {
+        if (agencyMain) agencyMain.classList.add('hidden');
+        if (clientEl) clientEl.classList.remove('hidden');
+        setActive(clientBtn, agencyBtn);
+      });
+    }
+
+    // Also fix the "Open Client View" button inside Agency - rename it while we're here
+    const openClientBtn = document.getElementById('openClientBtn');
+    if (openClientBtn) {
+      openClientBtn.innerText = 'Preview What Client Sees →';
+      openClientBtn.addEventListener('click', () => {
+        if (agencyMain) agencyMain.classList.add('hidden');
+        if (clientEl) clientEl.classList.remove('hidden');
+        if (clientBtn) setActive(clientBtn, agencyBtn);
+      });
+    }
+  });
+</script>
 </body>
 </html>
 
