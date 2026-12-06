@@ -162,6 +162,7 @@ async function loadAllPortalsForAgency(){
     pendingPayments: Array.isArray(d.pending_payments)?d.pending_payments:[]
   }));
   if(!activeId && clients.length) activeId = clients[0].id;
+  if(!slugFromUrl) loadAllPortalsForAgency();
   render();
 }
 function render(){
