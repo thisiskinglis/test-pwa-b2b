@@ -1,15 +1,7 @@
 {
   "name": "Proof Portal — KAYLEE-JANE",
   "short_name": "Proof Portal",
-  "description": "Hello,
-
-Please find attached the itemised cost breakdown and formal invoice detailing the services completed.
-
-To ensure clarity and ease of reference, we have moved beyond spreadsheets and screenshots to provide a consolidated, fully itemised statement, professionally finalised and ready for your review.
-
-For your convenience, a permanent digital copy of the invoice, including its complete transaction history, is securely retained within the app and accessible at any time.
-
-Should you have any questions or require clarification on any of the items, please don't hesitate to get in touch.",
+  "description": "Hello, Please find attached the itemised cost breakdown and formal invoice detailing the services completed.
   "id": "./index.html",
   "start_url": "./index.html",
   "scope": "./",
