@@ -1,14 +1,14 @@
 {
-  "name": "Proof Portal — KAYLEE-JANE",
+  "name": "Proof Portal — Proof Akchally",
   "short_name": "Proof Portal",
-  "description": "Hello, Please find attached the itemised cost breakdown and formal invoice detailing the services completed.
+  "description": "One link. Everything accounted for. Your portal, invoices and history in one tap.",
   "id": "./index.html",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#FDF6EC",
+  "theme_color": "#22211C",
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -23,7 +23,7 @@
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512-maskable.png",
+      "src": "icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
