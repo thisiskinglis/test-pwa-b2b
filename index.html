@@ -122,10 +122,7 @@
           <label><span>First Name</span><input id="firstName" /></label>
           <label><span>Base Fee</span><input id="baseFee" type="number" min="0" /></label>
           <label><span>Currency</span>
-            <select id="currency"><option value="$">$ — Dollar</option><option value="£">£ — Pound</option><option value="€">€ — Euro</option></select>
-          </label>
-          <label><span>Layout Colour</span>
-            <select id="layout"><option>Olive</option><option>Tobacco</option><option>Orange</option></select>
+          <select id="currency"><option value="R">R — Rand</option><option value="$">$ — Dollar</option><option value="£">£ — Pound</option><option value="€">€ — Euro</option></select>
           </label>
           <label><span>Provider</span>
             <select id="provider"><option>Stripe</option><option>iKhokha</option><option>PayPal</option></select>
@@ -291,7 +288,7 @@
   const uid = () => Math.random().toString(36).slice(2, 9);
   const slugify = (s) => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "client";
   const colourFor = (layout) => "#000000"; // B&W locked - layout colour no longer overwrites hero
-  const money = (c) => c === "£" ? "£" : c === "€" ? "€" : "$";
+  const money = (c) => c === "£" ? "£" : c === "€" ? "€" : c === "R" ? "R" : "$";
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => document.querySelectorAll(sel);
 
