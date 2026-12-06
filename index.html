@@ -106,12 +106,36 @@
   <p id="auth-msg" style="text-align:center;color:#C2713A;min-height:20px;"></p>
   <p style="text-align:center;font-size:12px;color:#777;">Each agency only sees their own clients.<br>Clients do NOT log in here — they use their one link.</p>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  const SUPABASE_URL = "PASTE_YOUR_PROJECT_URL_HERE";
-  const SUPABASE_ANON_KEY = "sb_publishable_PZ__mkcF5ddkQ96es8uFvQ_8SL0mYPl";
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   async function signUp() {
+    const msg = document.getElementById('auth-msg');
+    msg.innerText = "Creating account...";
+    const email = document.getElementById('auth-email').value.trim();
+    const password = document.getElementById('auth-password').value;
+    if (!email || !password) { msg.innerText = "Add email + password first."; return; }
+    await window.__supabaseReady;
+    if (!supabase) { msg.innerText = "Supabase not connected yet, try again in 2 seconds."; return; }
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    if (error) { msg.innerText = error.message; return; }
+    msg.innerText = "Done! Check your email (and Spam) for the confirm link, then click Log In.";
+  }
+
+  async function logIn() {
+    const msg = document.getElementById('auth-msg');
+    const email = document.getElementById('auth-email').value.trim();
+    const password = document.getElementById('auth-password').value;
+    await window.__supabaseReady;
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) { msg.innerText = error.message; return; }
+    msg.innerText = "Logged in as " + email;
+  }
+
+  async function logOut() {
+    await window.__supabaseReady;
+    if (supabase) await supabase.auth.signOut();
+    document.getElementById('auth-msg').innerText = "Logged out.";
+  }
+</script>
     const email = document.getElementById('auth-email').value;
     const password = document.getElementById('auth-password').value;
     if (!email || !password) { document.getElementById('auth-msg').innerText = "Please type email + password first."; return; }
