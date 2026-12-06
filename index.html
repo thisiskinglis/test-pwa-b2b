@@ -207,7 +207,26 @@ const slugFromUrl=new URLSearchParams(location.search).get("client");const isCli
 const _banner=document.getElementById("clientDownloadBanner");if(isClientLink&&_banner)_banner.style.display="flex";
 if(isClientLink){view="client";document.querySelector(".toggle").style.display="none";document.getElementById("clientTabs").style.display="none";document.querySelectorAll("[data-client-name]").forEach(el=>el.textContent="Loading…");}
 if(slugFromUrl){view="client";loadPortalFromSupabase(slugFromUrl).then(data=>{if(!data){const hero=document.getElementById("heroTop");if(hero)hero.innerHTML='<h1 style="font-size:42px;line-height:1">Portal not found</h1><p style="font-size:18px">No saved portal for <b>'+slugFromUrl+'</b> yet.</p><p style="font-size:15px;opacity:.9">Ask your agency to open Agency View, fill in the Client Name, and tap Save & Generate Link again.</p>';toast("No saved portal for "+slugFromUrl+" yet.");return;}const mapped={id:slugFromUrl,clientName:data.client_name,firstName:data.first_name||data.client_name,baseFee:Number(data.base_fee)||0,currency:data.currency||"R",paymentLink:data.payment_link||"",provider:data.provider||"Stripe",currentMonth:data.current_month||"December 2026",deliverables:Array.isArray(data.deliverables)?data.deliverables:[],docs:Array.isArray(data.docs)?data.docs:[],history:Array.isArray(data.history)?data.history:[],banking:data.banking_details||{},pendingPayments:Array.isArray(data.pending_payments)?data.pending_payments:[]};const existing=clients.findIndex(c=>c.id===slugFromUrl||slugify(c.clientName)===slugFromUrl);if(existing>=0)clients[existing]={...clients[existing],...mapped};else clients.push(mapped);activeId=slugFromUrl;render();toast("Loaded "+data.client_name+" from Supabase.");});}
-let deferredPrompt=null;const showInstall=()=>{["installBtn"].forEach(id=>{const b=document.getElementById(id);if(b)b.style.display="inline-flex";});};
+let deferredPrompt=null;
+function isInstalled(){
+  return window.matchMedia('(display-mode: standalone)').matches
+    || window.matchMedia('(display-mode: fullscreen)').matches
+    || window.navigator.standalone === true
+    || new URLSearchParams(location.search).get("installed")==="1";
+}
+function updateInstallVisibility(){
+  const installed = isInstalled();
+  const topBtn = document.getElementById("installBtn");
+  if(topBtn) topBtn.style.display = installed ? "none" : "inline-flex";
+  const banner = document.getElementById("clientDownloadBanner");
+  // Only hide the whole banner if we're in the installed app AND it's a client link
+  // On agency view, keep banner hidden anyway - it's handled by isClientLink logic
+  const clientBtn = document.getElementById("installBtnClientTop");
+  if(clientBtn && installed) clientBtn.style.display = "none";
+  if(banner && installed && new URLSearchParams(location.search).get("client")) banner.style.display = "none";
+}
+const showInstall=()=>{ if(!isInstalled()){ const b=document.getElementById("installBtn"); if(b) b.style.display="inline-flex"; } };
+updateInstallVisibility();
 window.addEventListener("beforeinstallprompt",(e)=>{e.preventDefault();deferredPrompt=e;showInstall();});
 const doInstall=async()=>{if(deferredPrompt){deferredPrompt.prompt();const c=await deferredPrompt.userChoice;deferredPrompt=null;if(c.outcome==="accepted")toast("Installed! Look for Proof Portal on your home screen.");return;}const h=document.getElementById("clientInstallHint");if(h)h.style.display="block";toast("On iPhone: Share → Add to Home Screen. On Android: menu → Add to Home screen / Install app.");};
 const ib=document.getElementById("installBtn");if(ib)ib.onclick=doInstall;
