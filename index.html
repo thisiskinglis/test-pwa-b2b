@@ -731,6 +731,44 @@
   });
   if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./sw.js"); }
 </script>
+  <script>
+  // Fix: Login ONLY shows on Agency View, NEVER on Client View
+  function setupViewLogin() {
+    const authBox = document.getElementById('auth-box');
+    if (!authBox) return;
+
+    // Find your two buttons by their text - Agency View & Client View
+    const allButtons = document.querySelectorAll('button');
+    let agencyBtn = null;
+    let clientBtn = null;
+    allButtons.forEach(btn => {
+      const text = (btn.innerText || '').toLowerCase();
+      if (text.includes('agency view')) agencyBtn = btn;
+      if (text.includes('client view')) clientBtn = btn;
+    });
+
+    if (agencyBtn) {
+      agencyBtn.addEventListener('click', () => {
+        // Agency clicked -> SHOW login
+        authBox.style.display = 'block';
+      });
+    }
+    if (clientBtn) {
+      clientBtn.addEventListener('click', () => {
+        // Client clicked -> HIDE login, clients never log in
+        authBox.style.display = 'none';
+      });
+    }
+
+    // On load: if URL is a client link, hide login straight away
+    if (window.location.href.includes('client=')) {
+      authBox.style.display = 'none';
+    }
+  }
+
+  // Run it when page loads
+  window.addEventListener('load', setupViewLogin);
+</script>
 </body>
 </html>
 
