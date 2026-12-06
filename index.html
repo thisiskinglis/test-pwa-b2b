@@ -769,6 +769,56 @@
   // Run it when page loads
   window.addEventListener('load', setupViewLogin);
 </script>
+  <script>
+  // STRONG FIX: Login ONLY on Agency View, NEVER on Client View
+  // This watches the page, so it works even if buttons are tabs/divs
+  function fixLoginVisibility() {
+    const authBox = document.getElementById('auth-box');
+    if (!authBox) return;
+
+    // Look for anything on the page that says Client View and is visible
+    // We check: is there a Client section showing right now?
+    const allText = document.body.innerText || '';
+    
+    // Method 1: Check URL - client link?
+    const isClientLink = window.location.href.includes('client=');
+    
+    // Method 2: Check if Client View button/tab looks "active" (has active class)
+    const activeEl = document.querySelector('.active, [aria-selected="true"]');
+    const activeText = activeEl ? (activeEl.innerText || '').toLowerCase() : '';
+    const isClientActive = activeText.includes('client view');
+
+    // Method 3: Check if there's a visible element with id containing 'client'
+    // e.g. #clientView, #client-view, #clientPortal
+    let clientSectionVisible = false;
+    const clientEls = document.querySelectorAll('[id*="client" i], [class*="client" i]');
+    clientEls.forEach(el => {
+      const style = window.getComputedStyle(el);
+      if (style.display !== 'none' && style.visibility !== 'hidden' && el.offsetHeight > 100) {
+        // If a big client section is visible, we're in Client View
+        if (el.id.toLowerCase().includes('view') || el.id.toLowerCase().includes('portal')) {
+          clientSectionVisible = true;
+        }
+      }
+    });
+
+    if (isClientLink || isClientActive || clientSectionVisible) {
+      authBox.style.setProperty('display', 'none', 'important');
+    } else {
+      // We're in Agency View - show login (unless already logged in)
+      // Only show if not logged in - if logged in, keep hidden
+      supabase.auth.getSession().then(({ data }) => {
+        if (!data.session) {
+          authBox.style.setProperty('display', 'block', 'important');
+        }
+      });
+    }
+  }
+
+  // Run it every 500ms - so it catches the toggle instantly
+  setInterval(fixLoginVisibility, 500);
+  window.addEventListener('load', fixLoginVisibility);
+</script>
 </body>
 </html>
 
