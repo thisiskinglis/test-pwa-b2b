@@ -1,19 +1,16 @@
 // Proof Portal — Service Worker
 // Keep this file in the SAME folder as index.html
-// Version this name when you change the app: v2, v3...
+// Bump this when you change the app: v2, v3...
 
-const CACHE_NAME = "proof-portal-v1";
+const CACHE_NAME = "proof-portal-v2";
 
-// NOTE: relative paths, not /paths.
-// /index.html breaks on GitHub Pages subfolders.
-// ./ works everywhere.
+// Only files that ACTUALLY exist — if one 404s, the whole install fails
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
-  "./manifest.webmanifest",
+  "./manifest.json",
   "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-512-maskable.png"
+  "./icons/icon-512.png"
 ];
 
 // Install — cache the shell, then take over straight away
@@ -28,7 +25,6 @@ self.addEventListener("install", (event) => {
 });
 
 // Activate — delete OLD caches, then claim the page
-// Your old version missed this, so old files would stick around forever
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
@@ -47,24 +43,20 @@ self.addEventListener("activate", (event) => {
 });
 
 // Fetch — Network-first, fallback to cache
-// Good for a live portal: fresh data when online, still opens when offline
 self.addEventListener("fetch", (event) => {
-  // Only handle GET — never cache POST / Supabase writes
   if (event.request.method !== "GET") return;
 
-  // Never cache Supabase / Stripe / PayPal — always go to network
   const url = new URL(event.request.url);
   const isLiveData =
     url.hostname.includes("supabase.co") ||
     url.hostname.includes("stripe") ||
-    url.hostname.includes("paypal");
+    url.hostname.includes("【entity-paypal¦canonical_name=paypal】");
 
   if (isLiveData) return;
 
   event.respondWith(
     fetch(event.request)
       .then((response) => {
-        // Only cache good, same-origin responses
         if (response && response.status === 200 && url.origin === self.location.origin) {
           const cacheCopy = response.clone();
           caches.open(CACHE_NAME).then((cache) => {
@@ -74,9 +66,7 @@ self.addEventListener("fetch", (event) => {
         return response;
       })
       .catch(() => {
-        // Offline: serve from cache
         return caches.match(event.request).then((cached) => {
-          // If it's a page navigation and nothing cached, show the app shell
           if (!cached && event.request.mode === "navigate") {
             return caches.match("./index.html");
           }
